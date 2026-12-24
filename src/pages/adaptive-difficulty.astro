@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+import DifficultyLoop from '../components/DifficultyLoop.astro';
+import play from '../assets/play_wide.jpg';
+import fig19 from '../assets/fig19.jpg';
+import fig25 from '../assets/fig25.jpg';
+---
+<ProjectLayout slug="adaptive-difficulty" dark title="Adaptive difficulty" description="Master's thesis: a zombie shooter that reads how you play, and an AI agent that sets the difficulty of the next wave. Tested on 34 people.">
+  <section class="top">
+    <div class="pic" data-cover><Image src={play} alt="Dark top-down gameplay lit by red and blue police lights" widths={[800, 1600, 2400]} sizes="(max-width: 700px) 220vw, 100vw" loading="eager" fetchpriority="high" /></div>
+    <div class="over">
+      <h1 class="t-l">A game that reads its player</h1>
+      <p>My master&rsquo;s thesis. Too easy is boring, too hard is frustrating. Could AI keep each player in between?</p>
+    </div>
+    <div class="loopwrap"><DifficultyLoop /></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="t-l">Tested on 34 people</h2>
+    <div class="study">
+      <div class="counts">
+        <div class="count reveal"><strong>15</strong><p>players first, to learn whether game data can predict flow.</p></div>
+        <div class="count reveal" style="--i:2"><strong>19</strong><p>new players then compared adaptive with fixed easy and hard.</p></div>
+        <figure>
+          <div class="wipe-host" data-in><Image src={fig19} alt="Line chart of the agent's choices over training. Harder rises to about 90 percent while easier and same fall towards zero." widths={[560, 1000]} sizes="(max-width: 700px) 100vw, 560px" /></div>
+          <figcaption class="note">What the agent chose as it trained. It learned to favour &ldquo;harder&rdquo;.</figcaption>
+        </figure>
+        <figure>
+          <div class="wipe-host" data-in><Image src={fig25} alt="Box plot of flow scores for easy, hard and adaptive mode. Adaptive is the highest and most even." widths={[560, 1000]} sizes="(max-width: 700px) 100vw, 420px" /></div>
+          <figcaption class="note">Flow score per mode. DDA is the adaptive one.</figcaption>
+        </figure>
+      </div>
+      <div class="learned">
+        <div class="reveal">
+          <h3>What came out</h3>
+          <p>The adaptive mode had the highest average flow and the most even scores. The gap was too small to be statistically certain.</p>
+        </div>
+        <div class="reveal" style="--i:1">
+          <h3>What I took with me</h3>
+          <p>What you reward matters as much as which algorithm you pick. Get that wrong, and a clever agent gets very good at the wrong thing.</p>
+        </div>
+      </div>
+    </div>
+    <div class="part rule foot" data-in>
+      <p><b>My part:</b> the game, all of it by hand in Blueprint, the data logging, the study and the thesis. The machine-learning code was written with AI help.</p>
+      <p><a class="link blue" href="/games/steroid-zombies">See the game side: Steroid Zombies</a></p>
+    </div>
+  </section>
+</ProjectLayout>
+
+<style>
+  .top { background: #0e0e18; color: #fff; display: grid; }
+  .pic, .over { grid-area: 1 / 1; }
+  .pic { height: clamp(430px, 34vw, 640px); overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .over { position: relative; padding: clamp(110px, 9vw, 150px) var(--edge) 40px; width: min(100%, 1600px); margin-inline: auto; }
+  .over h1 { max-width: 7.3em; font-size: clamp(46px, 6.5vw, 104px); }
+  .over p { margin-top: 26px; max-width: 26em; color: #dcd9e4; font-size: clamp(19px, 1.4vw, 22px); }
+  .loopwrap { width: min(100%, 1600px); margin-inline: auto; padding: clamp(40px, 6vw, 96px) var(--edge) clamp(56px, 5vw, 80px); }
+  .loopwrap :global(.h3) { font-size: clamp(21px, 1.6vw, 25px); margin-bottom: 6px; }
+  .loopwrap :global(p) { font-size: 18.5px; }
+  .study { display: grid; gap: 48px 70px; margin-top: clamp(32px, 4vw, 56px); }
+  .counts { display: grid; gap: 40px 36px; }
+  .count { display: flex; align-items: center; gap: 24px; }
+  .count strong { color: var(--cobalt); font-weight: 750; letter-spacing: -0.05em; line-height: 1; font-size: clamp(84px, 7vw, 112px); min-width: 1.15em; }
+  .count p { max-width: 15em; }
+  figure :global(img) { width: 100%; height: 300px; object-fit: contain; object-position: 0 50%; }
+  figcaption { margin-top: 14px; }
+  .learned { display: grid; gap: 34px; align-content: start; }
+  .foot { display: grid; gap: 12px 60px; margin-top: clamp(44px, 4vw, 64px); }
+  @media (max-width: 700px) { figure :global(img) { height: auto; } }
+  @media (min-width: 700px) { .counts { grid-template-columns: 1.35fr 1fr; } .foot { grid-template-columns: 1fr auto; } }
+  @media (min-width: 1100px) { .study { grid-template-columns: 1fr 26%; } }
+  /* Charts draw from left to right, the way they are read. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .wipe-host > :global(img) { clip-path: inset(0 100% 0 0); transition: clip-path 1.5s 0.2s cubic-bezier(0.6, 0, 0.2, 1); }
+    :global(.js) .wipe-host.in > :global(img) { clip-path: inset(0); }
+  }
+</style>

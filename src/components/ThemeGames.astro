@@ -1,0 +1,32 @@
+---
+// Game theme: Anton headings, Inter body, near-black with warm accents.
+// Inter is self-hosted via fontsource and only bundled on pages that render this.
+import '@fontsource-variable/inter';
+---
+<style is:global>
+  @font-face {
+    font-family: 'Anton';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/anton-latin-400-normal.woff2') format('woff2');
+  }
+  [data-theme='games'] {
+    --font-body: 'Inter Variable', system-ui, sans-serif;
+    --font-head: 'Anton', system-ui, sans-serif;
+    --bg: #0d0d0f;
+    --text: #e7e0cc;
+    --muted: #cfc8b8;
+    --dim: #a59e90;
+    --cream: #e7e0cc;
+    --red: #e0342b;
+    --amber: #f6a81c;
+    --orange: #ff8a1f;
+    --focus: #f6a81c;
+    --edge: clamp(20px, 4vw, 64px);
+  }
+  [data-theme='games'] body { background: #0d0d0f; color: #e7e0cc; }
+  [data-theme='games'] :where(h1, h2, h3, .an) { font-family: var(--font-head); font-weight: 400; text-transform: uppercase; line-height: 1.02; letter-spacing: 0.5px; }
+  [data-theme='games'] :where(p) { color: var(--muted); }
+  [data-theme='games'] :where(b, strong) { color: #fff; font-weight: 650; }
+</style>

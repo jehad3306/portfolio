@@ -1,0 +1,17 @@
+---
+// A game project as its own page, in that project's accent colour.
+import GamesLayout from './GamesLayout.astro';
+import NextLink from '../components/NextLink.astro';
+import '../styles/project.css';
+import '../styles/games.css';
+import { games } from '../data/games';
+const { title, description, slug, tabs = false } = Astro.props;
+const at = games.findIndex((p) => p.href === `/games/${slug}`);
+const next = games[(at + 1) % games.length];
+---
+<GamesLayout title={`${title} | Jehad Babawat`} description={description} back="/games" dark tabs={tabs}>
+  <div class="game" style={`--accent:${games[at].accent}`}>
+    <slot />
+  </div>
+  <NextLink href={next.href} name={next.name} bg={next.tone} color={next.accent} />
+</GamesLayout>

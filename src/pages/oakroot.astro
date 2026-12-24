@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+import services from '../assets/oak3.jpg';
+// Growth rings: uneven closed curves spreading out from the words.
+const rings = Array.from({ length: 8 }, (_, k) => {
+  const r = 70 + k * 82;
+  const pts = Array.from({ length: 72 }, (_, i) => {
+    const a = (i / 72) * Math.PI * 2;
+    const w = 1 + 0.07 * Math.sin(3 * a + k * 0.9) + 0.045 * Math.cos(2 * a - k * 1.3) + 0.02 * Math.sin(5 * a + k);
+    return `${(500 + Math.cos(a) * r * w).toFixed(1)} ${(450 + Math.sin(a) * r * w).toFixed(1)}`;
+  });
+  return `M${pts.join('L')}Z`;
+});
+---
+<ProjectLayout slug="oakroot" title="Oakroot" description="My own small web studio for local tradespeople: a website, a logo and a Google profile, so customers can find them.">
+  <section class="split">
+    <div class="panel">
+      <h1>Oakroot</h1>
+      <p class="lede">My own small web studio for local tradespeople. I help them get found online, with a website, a logo and a Google profile.</p>
+      <div class="services" data-cover><Image src={services} alt="Three panels: website, logo and Google profile" widths={[560, 1181]} sizes="(max-width: 960px) 100vw, 480px" loading="eager" /></div>
+      <h2 class="h3">It taught me to listen</h2>
+      <p>I make the calls, agree on the price and set the design direction. The sites are built with AI. See it at <a class="link" href="https://oakroot.no">oakroot.no</a></p>
+    </div>
+    <div class="green" data-in>
+      <svg viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{rings.map((d, i) => <path d={d} style={`--i:${i}`} />)}</svg>
+      <p class="say"><span>Word of mouth works.</span> <span>But customers <em>google</em> you first.</span></p>
+    </div>
+  </section>
+</ProjectLayout>
+
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); background: #fbfaf8; }
+  .panel { padding: clamp(104px, 8vw, 130px) var(--edge) clamp(52px, 5vw, 80px); }
+  h1 { color: #182c25; font-size: clamp(58px, 6.3vw, 104px); }
+  .panel .lede { margin-top: 28px; }
+  .services { margin: 44px 0; border-radius: 10px; overflow: hidden; }
+  .services :global(img) { width: 100%; }
+  .h3 { color: #98542f; }
+  .link { color: var(--ink); }
+  .green { position: relative; display: grid; place-items: center; min-height: 118vw; background: #182c25; overflow: hidden; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  path { fill: none; stroke: #3d5148; stroke-width: 1.2; transform-origin: 500px 450px; }
+  .say { position: relative; width: min(9.2em, 88%); color: #fbfaf8; text-align: center; font-weight: 700; letter-spacing: -0.04em; line-height: 1.06; font-size: clamp(42px, 4.3vw, 76px); }
+  .say span { display: block; text-wrap: balance; }
+  .say span + span { margin-top: 0.28em; }
+  em { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -0.02em; }
+  @media (min-width: 960px) {
+    .split { grid-template-columns: 62.5% 1fr; min-height: min(56.25vw, 1080px); }
+    .green { order: -1; min-height: 0; }
+    .panel { max-width: 640px; }
+    :global(.topbar .back) { color: #fff; }
+  }
+  /* Word spreads: the rings travel outward, then the turn in the sentence. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) path { opacity: 0; scale: 0.8; transition: opacity 0.9s ease, scale 1.6s var(--ease); transition-delay: calc(var(--i) * 0.12s); }
+    :global(.js) .say span { opacity: 0; translate: 0 20px; transition: opacity 0.7s 0.2s ease, translate 0.9s 0.2s var(--ease); }
+    :global(.js) .say span + span { transition-delay: 1.1s; }
+    :global(.js) .green.in :is(path, .say span) { opacity: 1; scale: 1; translate: none; }
+  }
+</style>

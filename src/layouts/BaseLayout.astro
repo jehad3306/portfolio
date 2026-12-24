@@ -1,0 +1,88 @@
+---
+import '../styles/base.css';
+import { ClientRouter } from 'astro:transitions';
+import TopBar from '../components/TopBar.astro';
+import PageTransition from '../components/PageTransition.astro';
+// Theme tokens/fonts are injected by the wrapping layout (SoftwareLayout /
+// GamesLayout) so a page only ever bundles the one theme it uses. Home pages
+// carry their own bar inside the hero; project pages pass `back` to get TopBar.
+
+const {
+  title,
+  description,
+  theme = 'software', // 'software' | 'games'
+  current = theme === 'games' ? 'games' : 'software',
+  back,
+  backLabel,
+  tabs = false, // top links on flat tabs, for bright pictures
+  dark = false, // project page starts on a dark header
+} = Astro.props;
+
+const SITE = 'https://j-babawat.netlify.app';
+const canonical = new URL(Astro.url.pathname, SITE).href;
+// Link preview: one 1200 x 630 picture per page, named after its address.
+const ogAbs = new URL(`/og/${Astro.url.pathname.split('/').filter(Boolean).pop() ?? 'software'}.jpg`, SITE).href;
+---
+<!doctype html>
+<html lang="en" data-theme={theme}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  {theme === 'software'
+    ? <link rel="preload" href="/fonts/sg.woff2" as="font" type="font/woff2" crossorigin />
+    : <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogAbs} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogAbs} />
+  <ClientRouter />
+  <PageTransition />
+</head>
+<body>
+  <slot name="theme" />
+  {back && <TopBar current={current} back={back} backLabel={backLabel} dark={dark} tabs={tabs} />}
+  <main>
+    <slot />
+  </main>
+  <script>
+    // Progressive enhancement marker + calm scroll reveals. All content is
+    // visible without this; it only adds the fade-in when motion is allowed.
+    const setup = (arriving = false) => {
+      if (arriving) {
+        document.querySelectorAll('.reveal, .rule, [data-in]').forEach((n) => {
+          if (n.getBoundingClientRect().top < innerHeight) n.classList.add('in');
+        });
+      }
+      document.documentElement.classList.add('js');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const items = document.querySelectorAll('.reveal, .rule, [data-in]');
+      if (reduce || !('IntersectionObserver' in window)) {
+        items.forEach((n) => n.classList.add('in'));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      items.forEach((n) => io.observe(n));
+    };
+    setup();
+    document.addEventListener('astro:after-swap', () => setup(true));
+  </script>
+</body>
+</html>

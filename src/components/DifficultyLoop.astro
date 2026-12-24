@@ -1,0 +1,61 @@
+---
+// One turn of the adaptive difficulty loop. It draws itself once, in the order
+// it happens, and the return line closes it.
+const steps = [
+  ['A wave is played', 'You fight in a zombie shooter I built in Unreal Engine 5.'],
+  ['The game takes notes', 'Health, damage, kills, accuracy, position and use of power-ups.'],
+  ['The agent decides', 'Next wave: easier, the same, or harder.'],
+  ['The next wave changes', 'And the loop runs again.'],
+];
+---
+<div class="loop" data-in>
+  <ol>
+    {steps.map(([h, p], i) => (
+      <li style={`--n:${i}`}>
+        <h2 class="h3">{h}</h2>
+        <p>{p}</p>
+        {i < 3 && <svg class="arrow" viewBox="0 0 36 18" aria-hidden="true"><path d="M1 9h33M25 1l9 8-9 8" /></svg>}
+      </li>
+    ))}
+  </ol>
+  <div class="return" aria-hidden="true"><svg viewBox="0 0 20 12"><path d="M1 11l9-9 9 9" /></svg></div>
+  <p class="what">Reinforcement learning, one decision per wave</p>
+</div>
+
+<style>
+  .loop { position: relative; }
+  ol { list-style: none; display: grid; gap: 56px; padding-right: 52px; }
+  li { position: relative; }
+  .h3 { color: #fff; }
+  p { color: #c3c0ce; }
+  svg { fill: none; stroke: #fff; stroke-width: 2.5; }
+  .arrow { position: absolute; left: 0; bottom: -40px; width: 34px; rotate: 90deg; }
+  .return { position: absolute; right: 4px; top: 14px; bottom: 74px; width: 30px; border: 2.5px solid #7f95ff; border-left: 0; border-radius: 0 14px 14px 0; }
+  .return svg { position: absolute; left: -10px; top: -7.5px; width: 20px; rotate: -90deg; stroke: #7f95ff; }
+  .loop .what { margin-top: 36px; color: #a9b8ff; }
+  @media (min-width: 960px) {
+    ol { grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; }
+    li { padding-right: 70px; }
+    .arrow { left: auto; right: 26px; bottom: auto; top: 8px; rotate: none; }
+    .return { position: relative; inset: auto; width: auto; height: 58px; margin: 44px 17% 0 8%; border: 2.5px solid #7f95ff; border-top: 0; border-radius: 0 0 14px 14px; }
+    .return svg { left: -11.5px; top: -3px; rotate: none; }
+    .loop .what { margin-top: 16px; text-align: center; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) li > * { opacity: 0; transition: opacity 0.5s ease, translate 0.7s var(--ease); transition-delay: calc(var(--n) * 0.45s); }
+    :global(.js) li > .arrow { translate: -14px 0; transition-delay: calc(var(--n) * 0.45s + 0.3s); }
+    :global(.js) .return { clip-path: inset(-10px -4px 100% -14px); transition: clip-path 0.9s 1.8s cubic-bezier(0.6, 0, 0.2, 1); }
+    :global(.js) .what { opacity: 0; transition: opacity 0.6s 2.4s ease; }
+    :global(.js) .loop.in li > * { opacity: 1; translate: none; }
+    :global(.js) .loop.in .return { clip-path: inset(-10px -4px -4px -14px); }
+    :global(.js) .loop.in .what { opacity: 1; }
+  }
+  /* The return line runs backwards: from the last step to the first. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 960px) {
+    :global(.js) .loop:not(.in) .return { clip-path: inset(-10px -4px -4px 100%); }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 959px) {
+    :global(.js) li > .arrow { translate: 0 -14px; }
+    :global(.js) .loop:not(.in) .return { clip-path: inset(100% -4px -4px -14px); }
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+// Game pages: injects the Anton/Inter dark theme into BaseLayout's theme slot.
+// Only game pages import this, so / never loads Anton or Inter.
+import BaseLayout from './BaseLayout.astro';
+import ThemeGames from '../components/ThemeGames.astro';
+const props = Astro.props;
+---
+<BaseLayout {...props} theme="games" current="games">
+  <ThemeGames slot="theme" />
+  <slot />
+</BaseLayout>

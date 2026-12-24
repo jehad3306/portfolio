@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+import countdown from '../assets/n_countdown.jpg';
+import list from '../assets/n_prayer-list.jpg';
+import week from '../assets/n_timetable.jpg';
+---
+<ProjectLayout slug="nidaa" title="Nidaa" description="A prayer-times app for Android, live on Google Play. Works offline, keeps your location on the phone, and lets one person set the times for a whole group.">
+  <section class="sec first app">
+    <div class="grid">
+      <div>
+        <h1 class="t-xl">Nidaa</h1>
+        <p class="lede">A prayer-times app for Android. It counts down to the next prayer, works offline, and lets one person set the times for a whole group.</p>
+        <h2 class="h3">Live on Google Play</h2>
+        <p>In English, Norwegian and Arabic, with the layout mirrored for right to left.</p>
+        <p><a class="link" href="https://play.google.com/store/apps/details?id=com.jehad.nidaa">View on Google Play</a></p>
+        <h2 class="h3">Your location stays on the phone</h2>
+        <p>No accounts. Prayer times are worked out on the device.</p>
+        <p class="part rule" data-in style="--rule:#d0c4af"><b>My part:</b> the product, every decision, testing, and the full Play Store release. The code was written by Claude Code to my specs.</p>
+      </div>
+      <div class="phones" data-in>
+        <Image class="ph mid" data-cover src={countdown} alt="Countdown to Maghrib with a progress ring and a drawing of open hands" widths={[360, 760]} sizes="(max-width: 900px) 60vw, 352px" loading="eager" fetchpriority="high" />
+        <Image class="ph left" src={week} alt="A week of prayer times in a table, today highlighted" widths={[360, 780]} sizes="(max-width: 900px) 60vw, 300px" loading="eager" />
+        <Image class="ph right" src={list} alt="Today's five prayers and sunrise, each with wudu and adhan buttons" widths={[360, 780]} sizes="(max-width: 900px) 60vw, 320px" loading="eager" />
+      </div>
+    </div>
+  </section>
+
+  <section class="quiet">
+    <div class="words">
+      <h2>When it doesn&rsquo;t know, it stays quiet.</h2>
+      <p class="lede">In a group, one person adds the timetable for everyone. So what should the app do the day that timetable runs out?</p>
+      <div class="ways">
+        <div class="reveal"><h3>The easy way</h3><p>Fall back to calculated times. It looks fine, and may call people to prayer at the wrong moment.</p></div>
+        <div class="reveal" style="--i:4"><h3 class="blue">What I chose</h3><p>No sound, and a clear warning on screen. A quiet app is better than a confident wrong one.</p></div>
+      </div>
+      <p class="part rule rulefit" data-in>The same rule fits any system that gives answers, AI included.</p>
+    </div>
+    <div class="hands"><Image src={countdown} alt="" widths={[760]} loading="lazy" /></div>
+  </section>
+</ProjectLayout>
+
+<style>
+  .app { background: #efe8dc; }
+  .grid { display: grid; gap: 56px 5%; align-items: center; }
+  .grid .h3 { margin-top: 34px; color: #7d591a; }
+  .grid h1 + p { margin-top: 26px; }
+  .grid .link { display: inline-block; margin-top: 12px; padding-block: 8px; color: #7d591a; }
+  .grid .part { margin-top: 38px; }
+  .grid p { max-width: 29em; }
+  .phones :global(.ph) { object-fit: cover; border: 7px solid #1c1a22; border-radius: 38px; }
+  /* Phones: swipe between the screens. */
+  .phones { display: flex; gap: 14px; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--edge); }
+  .phones :global(.ph) { object-fit: cover; width: 62vw; max-width: 300px; flex: none; scroll-snap-align: start; border-width: 5px; border-radius: 28px; }
+  .quiet { display: grid; background: #f3efe6; }
+  .words { padding: clamp(56px, 4vw, 64px) var(--edge); max-width: calc(900px + var(--edge) * 2); }
+  .words h2 { font-size: clamp(44px, 5.3vw, 92px); }
+  .words p { font-size: 19px; }
+  .words p, .ways { max-width: 760px; }
+  .words .lede { margin-top: 32px; font-size: clamp(19px, 1.45vw, 23px); }
+  .ways { display: grid; gap: 28px 60px; margin: 48px 0; }
+  .ways h3 { font-size: 24px; margin-bottom: 6px; }
+  .words .rulefit { color: var(--ink); font-size: 21px; --rule: #d0c4af; }
+  .hands { overflow: hidden; height: 110vw; }
+  .hands :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  @media (min-width: 640px) { .ways { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: minmax(360px, 34%) 1fr; }
+    .phones { position: relative; display: block; margin: 0; padding: 0; overflow: visible; aspect-ratio: 916 / 790; }
+    .phones :global(.ph) { position: absolute; height: auto; max-width: none; border-width: 7px; border-radius: 38px; }
+    .phones :global(.mid) { width: 38.4%; left: 27.3%; top: 0; }
+    .phones :global(.left) { width: 32.8%; left: 0; top: 16%; }
+    .phones :global(.right) { width: 34.9%; left: 65.1%; top: 8.4%; }
+    .quiet { grid-template-columns: 1fr 38%; min-height: min(56vw, 900px); }
+    .hands { position: relative; height: auto; }
+    .hands :global(img) { position: absolute; inset: 0; }
+  }
+  /* The two outer phones slide out from behind the first. */
+  @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+    .phones :global(.mid) { z-index: 1; }
+    .phones :global(.ph) { transition: translate 1.1s 0.15s var(--ease), rotate 1.1s 0.15s var(--ease); }
+    :global(.js) .phones:not(.in) :global(.left) { translate: 62% -12%; rotate: 4deg; }
+    :global(.js) .phones:not(.in) :global(.right) { translate: -62% -6%; rotate: -4deg; }
+  }
+</style>

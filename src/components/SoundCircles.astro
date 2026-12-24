@@ -1,0 +1,28 @@
+---
+// How far each move is heard, drawn over the picture. The circles grow outward
+// once, quietest first. Same 800 x 900 crop as the picture underneath.
+const rings = [
+  { r: 85.8, c: '#e7e0cc' },
+  { r: 264, c: '#f6a81c' },
+  { r: 297, c: '#ef6a22' },
+  { r: 330, c: '#e0342b' },
+];
+---
+<svg class="rings" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Circles around a player showing how far a sound carries: walk or run is the smallest, then vault, mantle and climb">
+  {rings.map((k, i) => ({ ...k, i })).reverse().map((k) => (
+    <circle class="ring" style={`--i:${k.i}`} cx="400" cy="545" r={k.r} fill={k.c} fill-opacity=".09" stroke={k.c} stroke-width="3" />
+  ))}
+  <circle cx="400" cy="545" r="9" fill="#fff" />
+  <text x="400" y="657">Walk or run</text>
+</svg>
+
+<style>
+  .rings { position: absolute; inset: 0; width: 100%; height: 100%; }
+  text { fill: #e7e0cc; font: 650 17px var(--font-body); text-anchor: middle; }
+  @media (max-width: 1000px) { text { font-size: 30px; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .ring { transform-box: fill-box; transform-origin: center; }
+    :global(.js) .ring { transform: scale(0); opacity: 0; transition: transform 1.2s calc(0.2s + var(--i) * 260ms) var(--ease), opacity 0.3s calc(0.2s + var(--i) * 260ms) ease; }
+    :global(.js .in) .ring { transform: none; opacity: 1; }
+  }
+</style>

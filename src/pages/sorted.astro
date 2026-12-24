@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+import screen from '../assets/sorted_work.jpg';
+---
+<ProjectLayout slug="sorted" title="Sorted" description="A desktop app that plays camera clips one by one, then moves, renames and numbers them at the press of a button. In development.">
+  <section class="sec first">
+    <h1 class="t-xl">Sorted</h1>
+    <div class="grid">
+      <figure>
+        <div class="shot" data-cover><Image src={screen} alt="The sorting screen: a clip preview on the left, and buttons for the folders Oslo, Interviews, B-roll and Rejects on the right" widths={[700, 1100, 1900]} sizes="(max-width: 960px) 100vw, 60vw" loading="eager" fetchpriority="high" /></div>
+        <figcaption class="note">Design mockup of the sorting screen</figcaption>
+      </figure>
+      <div>
+        <p class="lede">A camera spits out hundreds of clips with names nobody can read. Sorted plays them one by one. Press a button and the clip is moved, renamed and numbered.</p>
+        <div class="reveal bug">
+          <h2 class="h3 blue">The bug that hid</h2>
+          <p>In duplicate mode the file order could go wrong, depending on what you had done just before. I found it by testing mode against mode, and comparing the screen with what was really on the disk.</p>
+        </div>
+        <p class="part rule" data-in><b>My part:</b> idea, scope and testing. The code is Python and Qt, written by AI. In development.</p>
+      </div>
+    </div>
+  </section>
+</ProjectLayout>
+
+<style>
+  .grid { display: grid; gap: 40px 4%; margin-top: clamp(28px, 3vw, 44px); }
+  .shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .shot :global(img) { width: 100%; }
+  figcaption { margin-top: 14px; }
+  .bug { margin-block: clamp(36px, 4vw, 64px); }
+  @media (min-width: 960px) { .grid { grid-template-columns: 63% 1fr; } }
+</style>

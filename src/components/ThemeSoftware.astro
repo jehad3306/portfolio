@@ -1,0 +1,34 @@
+---
+// Software & AI theme: Schibsted Grotesk, cream/paper/cobalt. Loaded only on
+// pages that render it, so /games never pulls this font or palette.
+---
+<style is:global>
+  @font-face {
+    font-family: 'Schibsted Grotesk';
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/sg.woff2') format('woff2');
+  }
+  [data-theme='software'] {
+    --font-body: 'Schibsted Grotesk', system-ui, sans-serif;
+    --font-head: 'Schibsted Grotesk', system-ui, sans-serif;
+    --cream: #e7e0cc;
+    --paper: #f7f4ec;
+    --ink: #17130f;
+    --cobalt: #1f3fd6;
+    --muted: #5b554a;
+    --faint: #7a7365;
+    --line: #d8d1bf;
+    --dark: #17130f;
+    --bg: var(--paper);
+    --text: var(--ink);
+    --focus: #1f3fd6;
+  }
+  [data-theme='software'] body { background: var(--paper); color: var(--ink); }
+  [data-theme='software'] :where(h1, h2, h3) { font-family: var(--font-head); }
+  [data-theme='software'] :where(h1, h2) { font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  [data-theme='software'] :where(h3, .h3) { font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; }
+  [data-theme='software'] :where(p) { color: var(--muted); }
+  [data-theme='software'] :where(b, strong) { color: var(--ink); font-weight: 650; }
+</style>

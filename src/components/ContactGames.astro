@@ -1,0 +1,68 @@
+---
+// "Let's build something" across the full width. Each letter of SOMETHING is a
+// window into one picture. Email and links only, no phone number.
+import { getImage } from 'astro:assets';
+import { lets, build, something } from '../data/lettering';
+import l1 from '../assets/games/letters/flow-gameplay-1.jpg';
+import l2 from '../assets/games/letters/cellar.jpg';
+import l3 from '../assets/games/letters/team.jpg';
+import l4 from '../assets/games/letters/pit_c.jpg';
+import l5 from '../assets/games/letters/drowned.jpg';
+import l6 from '../assets/games/letters/calm_f.jpg';
+import l7 from '../assets/games/letters/chest.jpg';
+import l8 from '../assets/games/letters/potions.jpg';
+import l9 from '../assets/games/letters/climber_f.jpg';
+const pics = await Promise.all([l1, l2, l3, l4, l5, l6, l7, l8, l9].map((src) =>
+  getImage({ src, width: Math.min(src.width, 420), format: 'webp' })));
+const ratio = (v) => { const [, , w, h] = v.split(' ').map(Number); return w / h; };
+---
+<section class="contact" id="contact">
+  <h2>
+    <span class="vh">Let&rsquo;s build something</span>
+    <span class="lines" aria-hidden="true">
+      <span class="top">
+        {[lets, build].map((w) => <svg viewBox={w.viewBox} style={`--r:${ratio(w.viewBox)}`}><path d={w.d} /></svg>)}
+      </span>
+      <svg class="something" viewBox={something.viewBox} data-in>
+        {something.letters.map((l, i) => (
+          <g>
+            <clipPath id={`letter-${i}`}><path d={l.d} /></clipPath>
+            <g clip-path={`url(#letter-${i})`}>
+              <image class="win" style={`--i:${i}`} href={pics[i].src} x={l.x} y={l.y} width={l.w} height={l.h} preserveAspectRatio="xMidYMid slice" />
+            </g>
+          </g>
+        ))}
+      </svg>
+    </span>
+  </h2>
+  <div class="cols">
+    <p class="who"><strong>Jehad Babawat</strong>Developer and game maker. MSc Computer Science. Moss, Norway.</p>
+    <p><a href="mailto:jehad080100@gmail.com">jehad080100@gmail.com</a></p>
+    <p class="end"><a href="https://github.com/jehad3306">github.com/jehad3306</a><br /><a href="https://www.linkedin.com/in/jehad-babawat">linkedin.com/in/jehad-babawat</a></p>
+  </div>
+</section>
+
+<style>
+  .contact { --focus: #17130f; background: var(--cream); color: #17130f; padding: clamp(40px, 4vw, 72px) var(--edge) clamp(36px, 4vw, 64px); }
+  .lines { display: grid; gap: clamp(8px, 1vw, 18px); }
+  .top { display: flex; gap: 5.4%; }
+  .top svg { flex: var(--r) 1 0; min-width: 0; fill: #17130f; }
+  svg { display: block; width: 100%; }
+  .cols { display: grid; gap: 22px 48px; margin-top: clamp(32px, 3.2vw, 56px); font-size: clamp(18px, 1.5vw, 26px); font-weight: 600; line-height: 1.6; }
+  .cols p { color: #17130f; }
+  .cols .who { color: #4a4238; font-weight: 400; font-size: clamp(18px, 1.2vw, 21px); line-height: 1.45; max-width: 27em; }
+  .who strong { display: block; margin-bottom: 4px; color: #17130f; font-weight: 700; font-size: clamp(25px, 1.9vw, 32px); }
+  .cols a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--ease); }
+  .cols a:is(:hover, :focus-visible) { background-size: 100% 2px; }
+  @media (max-width: 760px) {
+    .top { flex-direction: column; gap: 8px; }
+    .top svg { flex: none; }
+    .cols a { display: inline-block; padding-block: 9px; }
+  }
+  @media (min-width: 900px) { .cols { grid-template-columns: 1.2fr 1fr 1fr; } .end { text-align: right; } }
+  /* The pictures slide up into the letters, one after another. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .win { transform: translateY(1800px); transition: transform 0.9s calc(var(--i) * 70ms) var(--ease); }
+    :global(.js) .in .win { transform: none; }
+  }
+</style>

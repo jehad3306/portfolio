@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import GameProjectLayout from '../../layouts/GameProjectLayout.astro';
+import cellar from '../../assets/games/cellar.jpg';
+import block from '../../assets/games/c_block.jpg';
+import potions from '../../assets/games/potions.jpg';
+import chest from '../../assets/games/chest.jpg';
+import k0 from '../../assets/games/k0.jpg';
+import k1 from '../../assets/games/k1.jpg';
+import k3 from '../../assets/games/k3.jpg';
+import k4 from '../../assets/games/k4.jpg';
+import k5 from '../../assets/games/k5.jpg';
+const stages = [
+  { src: k0, text: 'Shaped against blueprints', alt: 'Simple chest shape between blueprint drawings' },
+  { src: k1, text: 'Low poly: what the game draws', alt: 'Chest as a light wireframe model' },
+  { src: k3, text: 'High poly sculpt in ZBrush', alt: 'Grey sculpt of the chest with dents and wood grain' },
+  { src: k4, text: 'UV layout', alt: 'Parts of the chest laid out flat in blue and purple' },
+  { src: k5, text: 'Textured in Substance Painter', alt: 'The chest with wood and metal textures' },
+];
+---
+<GameProjectLayout slug="3d-craft" title="3D craft" description="A magic cellar and a game-ready treasure chest. Modelled, sculpted, textured and lit by Jehad Babawat.">
+  <section class="cellar">
+    <div class="view" data-cover><Image src={cellar} alt="Cutaway of a dark forge. A glowing orange stone stands on the workbench, with weapons, barrels and shelves of coloured potions around it." widths={[700, 1100, 1500]} sizes="(max-width: 1000px) 100vw, 58vw" loading="eager" fetchpriority="high" /></div>
+    <div class="words">
+      <div class="open">
+        <h1 class="big accent">3D craft</h1>
+        <p class="lede">Modelled, sculpted, textured and lit by me this autumn.</p>
+      </div>
+      <h2 class="h-l accent head" data-in><span>The magic cellar</span></h2>
+      <p class="reveal">A forge where weapons are made from a glowing stone. One rule for the light: <b>a warm core in a cold, dark room</b>, so your eye lands on the molten stone first.</p>
+      <p class="reveal">I planned it in three tiers. The workbench is the hero, the weapons support it, and everything else is fill.</p>
+      <div class="details">
+        <figure class="reveal"><Image src={block} alt="Grey blockout of the room made of plain boxes" widths={[400, 800]} sizes="(max-width: 1000px) 50vw, 20vw" loading="lazy" /><figcaption class="note">Blockout: plain boxes to lock the room and camera</figcaption></figure>
+        <figure class="reveal" style="--i:2"><Image src={potions} alt="Glowing potions and books on a wooden shelf" widths={[400, 800]} sizes="(max-width: 1000px) 50vw, 20vw" loading="lazy" style="object-position:60% 60%" /><figcaption class="note">Detail render: the potion shelf</figcaption></figure>
+      </div>
+      <p class="note">Maya, Arnold, Photoshop</p>
+    </div>
+  </section>
+
+  <section class="chest">
+    <div class="lead">
+      <div>
+        <h2 class="h-l accent head" data-in><span>Cheap to run,<br />rich to look at</span></h2>
+        <p class="reveal">A treasure chest taken through the full game-asset pipeline. The detail is sculpted on a heavy model, then baked onto a light one that a game can afford to draw.</p>
+      </div>
+      <Image class="hero-chest" src={chest} alt="Finished treasure chest in worn wood and hammered metal, with a brass lock" widths={[700, 1200, 1700]} sizes="(max-width: 1000px) 100vw, 65vw" loading="lazy" />
+    </div>
+    <ol class="stages" data-in>
+      {stages.map((s, i) => (
+        <li style={`--i:${i}`}><div class="shot"><Image src={s.src} alt={s.alt} widths={[320, 640]} sizes="(max-width: 760px) 70vw, 18vw" loading="lazy" /></div><p>{s.text}</p></li>
+      ))}
+    </ol>
+    <p class="note">Maya, ZBrush, Substance Painter and Stager</p>
+  </section>
+</GameProjectLayout>
+
+<style>
+  .cellar { background: #000; }
+  .view :global(img) { width: 100%; }
+  .words { padding: 12px var(--edge) clamp(56px, 6vw, 96px); }
+  .big { font-size: clamp(94px, 10.5vw, 200px); }
+  .words p { max-width: 30em; margin-top: 24px; font-size: clamp(18px, 1.25vw, 21px); }
+  .words .lede { margin-top: 14px; color: #f1ead9; font-size: clamp(19px, 1.45vw, 25px); }
+  .words h2 { margin-top: clamp(64px, 9vw, 140px); }
+  .details { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 640px; margin-top: 40px; }
+  .details :global(img) { width: 100%; aspect-ratio: 300 / 220; object-fit: cover; }
+  .words .note, .note { font-size: 17px; line-height: 1.45; color: var(--dim); }
+  figcaption { margin-top: 12px; }
+  @media (min-width: 1001px) {
+    .cellar { display: grid; grid-template-columns: 42% 58%; }
+    .view { order: 2; position: sticky; top: 0; align-self: start; height: 100svh; display: grid; align-items: center; }
+    .view :global(img) { max-height: 100svh; object-fit: contain; }
+    .words { padding-top: clamp(120px, 11vw, 200px); }
+  }
+
+  .chest { background: #171516; padding: clamp(56px, 5vw, 88px) var(--edge) 48px; }
+  .chest > * { max-width: 1792px; margin-inline: auto; }
+  .lead p { max-width: 28em; margin-top: 24px; font-size: clamp(18px, 1.25vw, 21px); }
+  .lead :global(.hero-chest) { width: 100%; }
+  .chest .stages { display: grid; grid-auto-flow: column; grid-auto-columns: 66vw; gap: 18px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); margin: 24px calc(var(--edge) * -1) 0; padding-inline: var(--edge); }
+  .stages li { scroll-snap-align: start; }
+  .shot { overflow: hidden; aspect-ratio: 280 / 190; }
+  .shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .stages p { margin-top: 12px; font-size: 17px; line-height: 1.4; }
+  .chest .note { margin-top: 32px; }
+  @media (min-width: 761px) { .chest .stages { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; margin-inline: auto; padding-inline: 0; } }
+  @media (min-width: 1001px) { .lead { display: grid; grid-template-columns: 42% 1fr; } .lead > div { position: relative; z-index: 1; } .lead :global(.hero-chest) { scale: 1.12; transform-origin: 60% 50%; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The five stages appear in the order they were made. */
+    :global(.js) .stages .shot { clip-path: inset(0 100% 0 0); transition: clip-path 0.7s calc(var(--i) * 220ms) cubic-bezier(0.6, 0, 0.2, 1); }
+    :global(.js) .stages p { opacity: 0; transition: opacity 0.5s calc(0.3s + var(--i) * 220ms) ease; }
+    :global(.js) .stages.in .shot { clip-path: inset(0); }
+    :global(.js) .stages.in p { opacity: 1; }
+  }
+</style>

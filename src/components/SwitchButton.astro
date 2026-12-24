@@ -1,0 +1,96 @@
+---
+// The one button: a window into the other portfolio. The disc carries the other
+// side's colours. It floods the button on hover or focus, and on click
+// PageTransition.astro opens the same circle across the whole page.
+const { current, onDark = false } = Astro.props;
+const toGames = current !== 'games';
+const label = toGames ? 'Games' : 'Software';
+---
+<a class:list={['portal', toGames ? 'to-games' : 'to-software', { 'on-dark': onDark }]} href={toGames ? '/games' : '/'} data-portal aria-label={`${label} portfolio`}>
+  <span class="flood" aria-hidden="true"></span>
+  <span class="label" aria-hidden="true">
+    {[...label].map((c, i) => <span class="ch" style={`--i:${i}`} data-c={c}>{c}</span>)}
+  </span>
+  <span class="disc" aria-hidden="true">
+    <svg viewBox="0 0 24 24">
+      {toGames
+        ? <path d="M9 6.5v11l9-5.5z" fill="currentColor" />
+        : <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />}
+    </svg>
+  </span>
+</a>
+
+<style>
+  .portal {
+    --mx: 0px; --my: 0px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    height: 56px;
+    padding: 0 6px 0 22px;
+    border-radius: 28px;
+    overflow: hidden;
+    font-size: clamp(17px, 1.4vw, 22px);
+    font-weight: 650;
+    translate: var(--mx) var(--my);
+    transition: translate 0.45s var(--ease), scale 0.2s ease;
+  }
+  .to-games { --there: #0d0d0f; --there-ink: #e7e0cc; }
+  .to-software { --there: #1f3fd6; --there-ink: #fff; }
+  .on-dark { --there: #e7e0cc; --there-ink: #0d0d0f; }
+  .flood, .disc { background: var(--there); border-radius: 50%; }
+  .flood {
+    position: absolute;
+    right: 6px; top: 6px;
+    width: 44px; height: 44px;
+    transition: scale 0.55s var(--ease);
+  }
+  .disc {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px; height: 44px;
+    color: var(--there-ink);
+  }
+  .disc svg { width: 24px; height: 24px; transition: rotate 0.55s var(--ease), scale 0.55s var(--ease); }
+  .label { position: relative; display: inline-flex; overflow: hidden; line-height: 1.3; }
+  /* Each letter has a twin below it in the other side's ink; both roll up. */
+  .ch { position: relative; display: inline-block; transition: translate 0.45s calc(var(--i) * 28ms) var(--ease); }
+  .ch::after { content: attr(data-c); position: absolute; left: 0; top: 100%; color: var(--there-ink); }
+
+  .portal:focus-visible { outline-offset: 2px; border-radius: 28px; }
+  .portal:active { scale: 0.96; }
+  @media (hover: hover) {
+    .portal:hover .flood { scale: 9; }
+    .portal:hover .ch { translate: 0 -100%; }
+    .portal:hover.to-games svg { rotate: 120deg; scale: 1.15; }
+    .portal:hover.to-software svg { rotate: 180deg; scale: 1.15; }
+  }
+  .portal:is(:focus-visible, :active) .flood { scale: 9; }
+  .portal:is(:focus-visible, :active) .ch { translate: 0 -100%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portal, .portal * { transition: none; }
+  }
+</style>
+
+<script>
+  // The button leans a few pixels toward the pointer.
+  const lean = () => {
+    if (!matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    document.querySelectorAll<HTMLElement>('[data-portal]').forEach((el) => {
+      const set = (x: number, y: number) => {
+        el.style.setProperty('--mx', `${x}px`);
+        el.style.setProperty('--my', `${y}px`);
+      };
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        set((e.clientX - r.left - r.width / 2) * 0.12, (e.clientY - r.top - r.height / 2) * 0.25);
+      });
+      el.addEventListener('pointerleave', () => set(0, 0));
+    });
+  };
+  document.addEventListener('astro:page-load', lean);
+</script>

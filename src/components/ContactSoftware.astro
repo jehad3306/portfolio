@@ -1,0 +1,37 @@
+---
+// Cobalt contact section. Email and links only, no phone number.
+const title = [...'Let’s talk'];
+---
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2 data-in>
+      <span class="vh">Let&rsquo;s talk</span>
+      <span aria-hidden="true">{title.map((c, i) => c === ' ' ? ' ' : <span class="l" style={`--i:${i}`}>{c}</span>)}</span>
+    </h2>
+    <p class="lede">If you need someone who asks why, builds it, and stays until it works.</p>
+    <div class="cols">
+      <p>Jehad Babawat<br />Moss, Norway</p>
+      <p><a href="mailto:jehad080100@gmail.com">jehad080100@gmail.com</a><br /><a href="/Jehad-Babawat-CV.pdf" download>Download CV</a></p>
+      <p class="end"><a href="https://github.com/jehad3306">github.com/jehad3306</a><br /><a href="https://www.linkedin.com/in/jehad-babawat">linkedin.com/in/jehad-babawat</a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact { --focus: #fff; background: var(--cobalt); color: #fff; padding: clamp(40px, 5vw, 64px) 0 clamp(40px, 5vw, 64px); }
+  h2 { font-weight: 800; letter-spacing: -0.06em; word-spacing: 0.09em; font-size: min(21.3vw, 360px); color: var(--cream); white-space: nowrap; margin-left: -0.04em; }
+  p { color: #fff; }
+  .lede { margin-top: clamp(28px, 5vw, 72px); max-width: 24em; font-size: clamp(25px, 3.2vw, 46px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+  .cols { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 48px; margin-top: clamp(48px, 9vw, 130px); padding-top: 30px; border-top: 1px solid #6f86ee; font-size: clamp(18px, 1.7vw, 24px); font-weight: 600; line-height: 1.5; }
+  a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.45s var(--ease); }
+  a:is(:hover, :focus-visible) { background-size: 100% 2px; }
+  /* The letters stand up from the baseline, one after another. */
+  h2 { clip-path: inset(-0.12em -0.2em 0 -0.1em); }
+  .l { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .l { translate: 0 110%; transition: translate 0.9s calc(var(--i) * 45ms) var(--ease); }
+    :global(.js) h2.in .l { translate: none; }
+  }
+  @media (min-width: 900px) { .end { text-align: right; } }
+  @media (max-width: 600px) { .cols a { display: inline-block; padding-block: 9px; } }
+</style>

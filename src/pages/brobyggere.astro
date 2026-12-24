@@ -1,0 +1,68 @@
+---
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+import BookingScreens from '../components/BookingScreens.astro';
+const built = [
+  { screen: 'employees', h: 'Employees', p: 'The staff register: search, add, edit, and see who is available and who is experienced.', label: 'Employee list with contact details, skills and status' },
+  { screen: 'customers', h: 'Customers', p: 'Every customer with contact details and quick actions on one card.', label: 'Customer cards with email, phone, address and quick actions' },
+  { screen: 'feedback', h: 'Feedback', p: 'Customers rate the staff they get, so good work becomes visible.', label: 'Customer ratings of staff with comments and dates' },
+] as const;
+---
+<ProjectLayout slug="brobyggere" title="Brobyggere" description="An HR and booking platform for a staffing company, built by two people in React and Firebase and still in daily use.">
+  <section class="sec first intro">
+    <div class="grid">
+      <div class="text">
+        <h1 class="t-m">One system for the whole workday</h1>
+        <p>Brobyggere is a staffing company. Bookings, employees and messages lived in different tools. Two of us built one web platform for all of it.</p>
+        <p>I picked the tech, React and Firebase, without having used either. I spent the first four months building by hand to learn them properly.</p>
+        <h2 class="h3 blue">Still in use today</h2>
+        <p class="when">Software developer, Feb 2025 to Mar 2026</p>
+      </div>
+      <div class="screen chat" data-cover><BookingScreens screen="chat" label="The live chat: a list of conversations and an open message thread" /></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="t-l">What I built in it</h2>
+    <div class="built">
+      {built.map((b, i) => (
+        <div class="reveal" style={`--i:${i * 2}`}>
+          <div class="screen"><BookingScreens screen={b.screen} label={b.label} /></div>
+          <h3>{b.h}</h3>
+          <p>{b.p}</p>
+        </div>
+      ))}
+    </div>
+    <div class="part rule foot" data-in>
+      <p><b>Also mine:</b> the live chat, the Firebase connection, the time plan and the design direction. My teammate built the orders module and I tested it.</p>
+      <p class="note">The product is confidential, so these screens are rebuilt with made-up names and data.</p>
+    </div>
+  </section>
+</ProjectLayout>
+
+<style>
+  .intro { background: var(--cream); overflow: hidden; }
+  .grid { display: grid; gap: 40px; }
+  .text { display: flex; flex-direction: column; }
+  .text p { margin-top: 26px; max-width: 26em; }
+  .text .h3 { margin-top: 34px; }
+  .text .when { margin-top: 0; }
+  /* Real HTML at its own size, scaled as a whole and cropped by the frame. */
+  .screen { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .screen > :global(.ab-win) { width: 1180px; height: 660px; zoom: var(--zoom); border: 0; border-radius: 0; margin: 0; }
+  .chat { --zoom: 0.68; margin-right: calc(var(--edge) * -1); border-right: 0; border-radius: 12px 0 0 12px; }
+  .chat > :global(.ab-win) { height: 735px; }
+  .built { display: grid; gap: 44px 25px; margin-top: clamp(32px, 5vw, 80px); }
+  .built > *, .grid > * { min-width: 0; }
+  .built .screen { --zoom: 0.52; height: 262px; margin-bottom: 26px; }
+  .foot { display: grid; gap: 14px 60px; margin-top: clamp(48px, 6vw, 96px); }
+  @media (min-width: 760px) { .built { grid-template-columns: repeat(3, 1fr); } .built .screen { --zoom: 0.42; } }
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: minmax(340px, 30%) 1fr; gap: 6%; align-items: stretch; }
+    .text .h3 { margin-top: auto; padding-top: 34px; }
+    .chat { --zoom: 1; }
+    .foot { grid-template-columns: 1.5fr 1fr; }
+  }
+  @media (min-width: 1500px) {
+    .chat { --zoom: 1.1; margin-right: calc((100vw - 1472px) / -2); }
+  }
+</style>

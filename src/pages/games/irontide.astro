@@ -1,0 +1,245 @@
+---
+import { Image } from 'astro:assets';
+import GameProjectLayout from '../../layouts/GameProjectLayout.astro';
+import SoundCircles from '../../components/SoundCircles.astro';
+import iop from '../../assets/games/iop.jpg';
+import drowned from '../../assets/games/drowned.jpg';
+import hud from '../../assets/games/hud.jpg';
+import climberF from '../../assets/games/climber_f.jpg';
+import climberB from '../../assets/games/climber_b.jpg';
+import climberG from '../../assets/games/g_climber.jpg';
+import commanderF from '../../assets/games/commander_f.jpg';
+import commanderB from '../../assets/games/commander_b.jpg';
+import commanderG from '../../assets/games/g_commander.jpg';
+import calmF from '../../assets/games/calm_f.jpg';
+import calmB from '../../assets/games/calm_b.jpg';
+import calmG from '../../assets/games/g_calm.jpg';
+import v1 from '../../assets/games/v1.jpg';
+import v32 from '../../assets/games/v32.jpg';
+import fight from '../../assets/games/fight_d.jpg';
+import pc from '../../assets/games/pc.jpg';
+import pg from '../../assets/games/pg.jpg';
+import pit from '../../assets/games/pit-in-engine-full.jpg';
+
+const crew = [
+  { name: 'The climber.', text: 'Chalk on his hands, tape on his fingers.', f: climberF, b: climberB, g: climberG, pos: '50% 25%' },
+  { name: 'The commander.', text: 'Knit cap, reading glasses, a paper map.', f: commanderF, b: commanderB, g: commanderG, pos: '50% 25%' },
+  { name: 'The calm one.', text: 'Long coat, ochre scarf, vitiligo.', f: calmF, b: calmB, g: calmG, pos: '50% 30%' },
+];
+const noise = [
+  { move: 'Walk or run', far: 'heard 9 to 13 m away', c: '#e7e0cc' },
+  { move: 'Vault', far: '40 m', c: '#f6a81c' },
+  { move: 'Mantle', far: '45 m', c: '#ef6a22' },
+  { move: 'Climb', far: '50 m', c: '#e0342b' },
+];
+---
+<GameProjectLayout slug="irontide" tabs title="Irontide" description="A 5v5 team shooter in Unreal Engine 5, in development. The tide idea, the characters, the map I rejected and the one I approved.">
+  <section class="title">
+    <div class="pic" data-cover><Image src={iop} alt="Three soldiers against a yellow painted sky: a climber with bare arms, a big commander in a knit cap and a man in a long coat" widths={[900, 1600, 2400]} sizes="(max-width: 760px) 180vw, 100vw" loading="eager" fetchpriority="high" /></div>
+    <div class="over">
+      <h1 class="big">Irontide</h1>
+      <div>
+        <p>A 5v5 team shooter in Unreal Engine 5, in development. I set the direction, pick, reject and playtest. AI is my production crew.</p>
+        <p class="note">Concept images made with Krea to my direction. In-engine work built with Claude Code.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tide">
+    <figure class="flood" data-in>
+      <Image src={drowned} alt="Concept art: soldiers wade through a flooded old town while others cross on planks above" widths={[640, 1024]} sizes="(max-width: 1000px) 100vw, 50vw" loading="lazy" />
+      <figcaption>Concept: Drowned District</figcaption>
+    </figure>
+    <div class="right">
+      <figure class="ingame" data-in>
+        <Image src={hud} alt="First-person view in the game: a sandy dock with sandbags, a marked capture point and a rifle in hand" widths={[640, 960, 1278]} sizes="(max-width: 1000px) 100vw, 50vw" loading="lazy" />
+        <figcaption>In game: Saltmarsh Docks, low tide</figcaption>
+      </figure>
+      <div class="words">
+        <h2 class="h-m accent head" data-in><span>It started with a tide</span></h2>
+        <p class="reveal">The first idea: a drowned coast where the sea is part of the match. Low tide opens tunnels and mud flats. High tide turns streets into canals, so only roofs and planks connect.</p>
+        <p class="reveal">I got it running: Saltmarsh Docks, with bots, three capture points and a tide clock on the HUD.</p>
+        <p class="reveal">Then came the reset: a study of what makes Mirage, Dust 2 and Nuketown work, and a new map built on those rules.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="intro">
+      <h2 class="h-l head" data-in><span>Know them by their outline</span></h2>
+      <p class="reveal">Bare arms, big frame, long coat. Three shapes you can tell apart across a map.</p>
+    </div>
+    <div class="crew">
+      {crew.map((m, i) => (
+        <figure class="reveal" style={`--i:${i * 2}`}>
+          <div class="face"><Image src={m.f} alt="" widths={[440, 818]} sizes="(max-width: 760px) 100vw, 32vw" loading="lazy" style={`object-position:${m.pos}`} /></div>
+          <div class="body"><Image src={m.b} alt={`Concept art, full figure: ${m.name.slice(0, -1).toLowerCase()}`} widths={[300, 560]} sizes="(max-width: 760px) 50vw, 16vw" loading="lazy" style="object-position:50% 20%" /></div>
+          <div class="body"><Image src={m.g} alt={`${m.name.slice(0, -1)} as a character in Unreal Engine`} widths={[300, 440]} sizes="(max-width: 760px) 50vw, 16vw" loading="lazy" style="object-position:50% 12%" /></div>
+          <figcaption><b>{m.name}</b> {m.text}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="note under">Top and left: concept. Right: the same character in Unreal Engine.</p>
+  </section>
+
+  <section class="sec maps-sec">
+    <h2 class="h-l head" data-in><span>I rejected the first map</span></h2>
+    <div class="maps">
+      <div class="old">
+        <div class="cross" data-in>
+          <Image src={v1} alt="Plan of version 1 of the map, crossed out" widths={[380, 760]} sizes="(max-width: 760px) 70vw, 24vw" loading="lazy" />
+          <svg viewBox="0 0 380 380" aria-hidden="true"><path pathLength="1" d="M12 12L368 368" /><path pathLength="1" d="M368 12L12 368" /></svg>
+        </div>
+        <p><b>Version 1.</b> The lanes could see each other, and nothing connected them. No loop, no real choices.</p>
+      </div>
+      <figure class="new reveal" style="--i:5">
+        <a href={v32.src} data-astro-reload><Image src={v32} alt="Plan of version 3.2, Quarry: two spawns joined by three bent lanes, with numbered climbs" widths={[700, 1202]} sizes="(max-width: 1000px) 100vw, 66vw" loading="lazy" /></a>
+        <figcaption class="note">Quarry, 150 &times; 90 m. Blue and red lines are each team&rsquo;s quiet route. Numbered circles are climbs, vaults and slides. <a class="link" href={v32.src} data-astro-reload>Open the map full size</a></figcaption>
+      </figure>
+      <p class="approved"><b>Version 3.2, approved.</b> Bent lanes, two different sides, and every climb has a purpose.</p>
+    </div>
+  </section>
+
+  <section class="noise" data-in>
+    <div class="scene">
+      <Image src={fight} alt="" widths={[640, 1200]} sizes="(max-width: 1000px) 100vw, 50vw" loading="lazy" />
+      <SoundCircles />
+    </div>
+    <div class="words">
+      <h2 class="h-l accent head" data-in><span>Every shortcut<br />makes a noise</span></h2>
+      <p class="lede">One rule shapes the map. You can always take the faster or higher way, but the other team hears it.</p>
+      <dl>
+        {noise.map((n, i) => <div style={`--c:${n.c};--i:${i}`}><dt>{n.move}</dt><dd>{n.far}</dd></div>)}
+      </dl>
+      <div class="facts">
+        <p><span class="an">8.6 s</span>before the teams first see each other in the north lane. It was 0.8 s in version 2.</p>
+        <p><span class="an">63 m</span>longest line of sight in that lane, down from 124 m.</p>
+      </div>
+      <p class="note">Measured on the plans: version 2 as built, version 3 as planned. Picture: concept image.</p>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="half" data-in>
+      <Image src={pc} alt="Painting of a quarry pit with a tall stone block, a wooden crane and pine trees" widths={[640, 1194]} sizes="(max-width: 760px) 100vw, 50vw" loading="lazy" />
+      <div class="label"><h2>Picture</h2><p>Concept art for the Pit, the centre of Quarry.</p></div>
+    </div>
+    <div class="half" data-in style="--i:1">
+      <Image src={pg} alt="The same pit in the game engine, with stone walls, timber, ivy and pine trees" widths={[640, 1194]} sizes="(max-width: 760px) 100vw, 50vw" loading="lazy" />
+      <div class="label"><h2 class="accent">Playable</h2><p>The same spot in Unreal Engine, with stone, timber, ivy and pines in place. <a class="link" href={pit.src} data-astro-reload>Open the full picture</a></p></div>
+    </div>
+  </section>
+</GameProjectLayout>
+
+<style>
+  .title { background: rgb(15, 20, 43); }
+  .title .pic { overflow: hidden; }
+  .title .pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .over { position: relative; display: grid; gap: 24px clamp(32px, 5vw, 90px); padding: 0 var(--edge) 48px; }
+  .over h1 { color: #fff; }
+  .over p { max-width: 32em; color: #f1ead9; font-size: clamp(19px, 1.45vw, 25px); }
+  .over .note { margin-top: 24px; font-size: 17px; color: #c9c1b0; }
+  @media (max-width: 760px) {
+    /* The picture starts below the links, so nothing covers a face. */
+    .title { padding-top: 88px; }
+    .title .pic { height: 112vw; }
+    .over h1 { font-size: 28vw; margin-top: -20vw; }
+  }
+  @media (min-width: 761px) {
+    .title { display: grid; }
+    .title .pic, .over { grid-area: 1 / 1; }
+    .title .pic { height: 56.25vw; min-height: 620px; max-height: 1100px; }
+    .over { align-self: end; align-items: end; grid-template-columns: auto minmax(0, 1fr); width: min(100%, 1728px); }
+  }
+
+  .h-m { font-size: clamp(44px, 4.75vw, 92px); }
+  figure { position: relative; }
+  .tide { display: grid; gap: 8px; }
+  .tide figure { overflow: hidden; }
+  .tide figure :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .flood { aspect-ratio: 1; }
+  .flood :global(img) { object-position: 50% 60%; }
+  .tide figcaption { position: absolute; font-size: 17px; line-height: 1.4; color: var(--cream); background: #0d0d0f; padding: 8px 14px; }
+  .flood figcaption { left: 0; bottom: 0; }
+  .ingame figcaption { left: 0; top: 0; }
+  .ingame { aspect-ratio: 792 / 446; }
+  .words { padding: clamp(36px, 3vw, 56px) var(--edge); }
+  .words > p { margin-top: 22px; max-width: 38em; font-size: clamp(18px, 1.25vw, 21px); }
+  .words .lede { font-size: clamp(19px, 1.4vw, 24px); }
+  @media (min-width: 1001px) {
+    .tide { grid-template-columns: 1fr 1fr; }
+    .flood { aspect-ratio: auto; min-height: 100%; }
+    .flood :global(img) { position: absolute; inset: 0; }
+    .words { padding-left: clamp(32px, 3.2vw, 60px); }
+  }
+
+  .intro { display: grid; gap: 20px 48px; }
+  .intro p { max-width: 26em; }
+  .crew { display: grid; gap: 40px 28px; margin-top: clamp(32px, 3.2vw, 52px); }
+  .crew figure { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+  .crew :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .face { grid-column: 1 / -1; aspect-ratio: 472 / 262; overflow: hidden; }
+  .body { aspect-ratio: 232 / 356; overflow: hidden; }
+  .crew figcaption { grid-column: 1 / -1; margin-top: 6px; font-size: 17px; line-height: 1.4; color: var(--muted); }
+  .under { margin-top: 32px; }
+  @media (min-width: 761px) { .crew { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1001px) { .intro { grid-template-columns: 1fr minmax(0, 24em); align-items: center; } }
+
+  .maps-sec { padding-top: 0; }
+  .maps { display: grid; gap: 28px 40px; margin-top: clamp(32px, 3.6vw, 56px); }
+  .cross { position: relative; max-width: 380px; margin-bottom: 20px; }
+  .cross svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cross path { stroke: var(--red); stroke-width: 9; opacity: 0.85; }
+  .new a { display: block; }
+  .new figcaption { margin-top: 14px; }
+  .new figcaption a { display: inline-block; }
+  @media (min-width: 1001px) {
+    .maps { grid-template-columns: 26% minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .new { grid-column: 2; grid-row: 1 / 3; }
+    .cross { max-width: none; }
+  }
+
+  .noise { display: grid; background: #0d0d0f; }
+  .scene { position: relative; aspect-ratio: 8 / 9; overflow: hidden; }
+  .scene :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  dl { margin-top: 36px; font-size: clamp(18px, 1.3vw, 22px); }
+  dl > div { display: grid; grid-template-columns: 9.5em 1fr; align-items: center; min-height: 2em; }
+  dt { display: flex; align-items: center; gap: 18px; color: #fff; font-weight: 650; }
+  dt::before { content: ''; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--c); }
+  dd { color: var(--muted); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 36px; max-width: 700px; }
+  .facts p { font-size: 17px; }
+  .facts .an { display: block; margin-bottom: 14px; color: var(--cream); text-transform: none; font-size: clamp(58px, 4.75vw, 88px); }
+  .noise .note { margin-top: 40px; font-size: 17px; }
+  @media (min-width: 1001px) {
+    .noise { grid-template-columns: 1fr 1fr; }
+    .scene { aspect-ratio: auto; min-height: 56.25vw; }
+    .scene :global(img) { position: absolute; inset: 0; }
+    .noise .words { align-self: center; }
+  }
+  @media (max-width: 420px) { dl > div { grid-template-columns: 8.6em 1fr; } dt { gap: 12px; } }
+
+  .pair { display: grid; gap: 8px; background: #0d0d0f; }
+  .half { position: relative; overflow: hidden; aspect-ratio: 796 / 900; }
+  .half > :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .label { position: absolute; inset: auto 0 0 0; padding: 0 var(--edge) clamp(20px, 2.6vw, 44px); }
+  .label h2 { font-size: clamp(64px, 6.5vw, 124px); }
+  .label h2:not(.accent) { color: #fff; }
+  .label p { margin-top: 12px; color: #f1ead9; font-size: clamp(17px, 1.2vw, 21px); min-height: 3em; }
+  @media (min-width: 761px) { .pair { grid-template-columns: 1fr 1fr; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The water comes in from below. */
+    :global(.js) .tide figure > :global(img) { clip-path: inset(100% 0 0 0); transition: clip-path 1.6s cubic-bezier(0.45, 0, 0.2, 1); }
+    :global(.js) .tide figure.in > :global(img) { clip-path: inset(0); }
+    /* The rejection, two strokes. */
+    :global(.js) .cross path { stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.35s 0.5s ease-out, opacity 0s 0.5s; }
+    :global(.js) .cross path + path { transition-delay: 0.9s; }
+    :global(.js) .cross.in path { stroke-dashoffset: 0; opacity: 0.85; }
+    /* Each row lands with its circle. */
+    :global(.js) dl > div { opacity: 0; transition: opacity 0.5s calc(0.3s + var(--i) * 260ms) ease; }
+    :global(.js) .noise.in dl > div { opacity: 1; }
+    :global(.js) .half > :global(img) { scale: 1.08; transition: scale 1.6s var(--ease); }
+    :global(.js) .half.in > :global(img) { scale: 1; }
+  }
+</style>

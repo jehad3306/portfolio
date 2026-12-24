@@ -1,0 +1,74 @@
+---
+// Page changes. From the portal button the new page opens as a circle from the
+// button's disc; the named portrait stays above it, still. Everything else fades.
+---
+<style is:global>
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-group(hero-portrait) { animation: none; z-index: 2; }
+  ::view-transition-old(hero-portrait) { animation: none; display: none; }
+  ::view-transition-new(hero-portrait) { animation: none; }
+  ::view-transition-group(hero-line) { z-index: 3; animation: none; }
+  ::view-transition-old(hero-line) { animation: line-out 0.15s both; }
+  ::view-transition-new(hero-line) { animation: line-in 0.25s 0.42s both; }
+  ::view-transition-group(project) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); z-index: 4; }
+  ::view-transition-old(project), ::view-transition-new(project) { height: 100%; width: 100%; object-fit: cover; object-position: 0 0; overflow: clip; }
+  @keyframes line-out { to { opacity: 0; } }
+  @keyframes line-in { from { opacity: 0; } }
+</style>
+
+<script>
+  import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
+
+  // A project's thumbnail in the list and the [data-cover] picture on its page
+  // share a name for that one navigation, so one grows into the other.
+  const path = (u: URL) => u.pathname.replace(/\/$/, '') || '/';
+  const thumb = (doc: Document, url: URL) => doc.querySelector<HTMLElement>(`a[href="${path(url)}"] [data-thumb]`);
+  const isHome = (url: URL) => ['/', '/games'].includes(path(url));
+  const cover = (doc: Document) => doc.querySelector<HTMLElement>('[data-cover]');
+  const name = (el: HTMLElement | null) => { if (el) el.style.viewTransitionName = 'project'; };
+
+  // The portrait is only lifted out of the page when both pages have it. On
+  // the way to or from a project it stays behind the section covering it.
+  const lift = (doc: Document, on: boolean) => doc.querySelectorAll<HTMLElement>('.hero .cutout, .hero .line').forEach((el) => {
+    el.style.viewTransitionName = on ? '' : 'none';
+  });
+
+  document.addEventListener('astro:before-preparation', (event) => {
+    const e = event as TransitionBeforePreparationEvent;
+    lift(document, isHome(e.to));
+    name(thumb(document, e.to));
+    if (isHome(e.to)) {
+      const c = cover(document);
+      const r = c?.getBoundingClientRect();
+      if (r && r.bottom > 0 && r.top < innerHeight) name(c);
+    }
+  });
+
+  document.addEventListener('astro:before-swap', (event) => {
+    const e = event as TransitionBeforeSwapEvent;
+    // The hero intro belongs to a first visit, not to switching sides.
+    e.newDocument.documentElement.dataset.visited = '';
+    lift(e.newDocument, isHome(e.from));
+    name(thumb(e.newDocument, e.from));
+    if (isHome(e.from) && thumb(document, e.to)) name(cover(e.newDocument));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      e.viewTransition.skipTransition();
+      return;
+    }
+    const disc = e.sourceElement?.closest('[data-portal]')?.querySelector('.disc')?.getBoundingClientRect();
+    e.viewTransition.ready.then(() => {
+      let frames: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
+      let duration = 220;
+      if (disc) {
+        const x = disc.left + disc.width / 2;
+        const y = disc.top + disc.height / 2;
+        const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        frames = [{ clipPath: `circle(22px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }];
+        duration = 620;
+      }
+      document.documentElement.animate(frames, {
+        duration, easing: 'cubic-bezier(0.6, 0, 0.2, 1)', fill: 'both', pseudoElement: '::view-transition-new(root)',
+      });
+    }).catch(() => {});
+  });
+</script>

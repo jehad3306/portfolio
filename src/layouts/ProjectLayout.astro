@@ -1,0 +1,15 @@
+---
+// A software project as its own page: back link, the page's sections, and a
+// link on to the next project in the list.
+import SoftwareLayout from './SoftwareLayout.astro';
+import NextLink from '../components/NextLink.astro';
+import '../styles/project.css';
+import { projects } from '../data/projects';
+const { title, description, slug, dark = false } = Astro.props;
+const at = projects.findIndex((p) => p.href === `/${slug}`);
+const next = projects[(at + 1) % projects.length];
+---
+<SoftwareLayout title={`${title} | Jehad Babawat`} description={description} back="/" dark={dark}>
+  <slot />
+  <NextLink href={next.href} name={next.name} />
+</SoftwareLayout>

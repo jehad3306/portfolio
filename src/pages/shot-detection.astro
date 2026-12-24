@@ -1,0 +1,75 @@
+---
+// The boxes and numbers are the real output of the detector, in the 4200 x 4200
+// coordinate space of the photo it was run on.
+import { Image } from 'astro:assets';
+import ProjectLayout from '../layouts/ProjectLayout.astro';
+import target from '../assets/target.jpg';
+import result from '../assets/shot-detection-result.json';
+const shots = [...result.blue, ...result.red];
+const steps = [
+  ['Find the target', 'Walk out from the middle until black turns to white.'],
+  ['Match the colour', 'Scan for pixels in the marker’s red or blue range.'],
+  ['Group the pixels', 'Pixels close together belong to the same hole.'],
+  ['Mark the centre', 'Return one exact point per shot.'],
+];
+const B = 98; // half a box
+---
+<ProjectLayout slug="shot-detection" title="Shot detection" description="Bachelor project: an algorithm in Python, OpenCV and NumPy that finds every shot in a phone photo of a target.">
+  <section class="split">
+    <div class="pic">
+      <div class="crop"><div class="photo" data-cover data-in>
+        <Image src={target} alt="A round shooting target with ten coloured markers, each one boxed with its coordinates" widths={[700, 1400]} sizes="(max-width: 960px) 172vw, 56vw" loading="eager" fetchpriority="high" />
+        <svg viewBox="0 0 4200 4200" aria-hidden="true">
+          {shots.map(([x, y], i) => {
+            const below = x > 2900;
+            return (
+              <g style={`--i:${i}`}>
+                <rect x={x - B} y={y - B} width={B * 2} height={B * 2} />
+                <path d={`M${x - 24} ${y}h48M${x} ${y - 24}v48`} />
+                <text x={below ? x : x + B + 28} y={below ? y + B + 92 : y + 24} text-anchor={below ? 'middle' : 'start'}>{x}, {y}</text>
+              </g>
+            );
+          })}
+        </svg>
+      </div></div>
+    </div>
+    <div class="panel">
+      <h1 class="t-m">Finding every shot</h1>
+      <p class="lede">My bachelor project. Bullet holes are tiny in a phone photo, so we put coloured markers in them. My job was the algorithm that finds them, written in Python with OpenCV and NumPy.</p>
+      <ol>
+        {steps.map(([h, p], i) => <li class="reveal" style={`--i:${i * 2}`}><h2 class="h3">{h}</h2><p>{p}</p></li>)}
+      </ol>
+      <p class="note">The picture shows my original code run today on a test target drawn for this page. It found 10 of 10, each within 3 pixels of the true centre.</p>
+    </div>
+  </section>
+</ProjectLayout>
+
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .pic { background: #e6e0d7; padding-top: 78px; }
+  .crop { overflow: hidden; width: 100%; }
+  /* On a phone the photo is cropped to the black, so the numbers stay legible. */
+  .photo { position: relative; width: 160vw; margin: -30vw 0 -30vw -30vw; }
+  .photo :global(img) { width: 100%; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  rect { fill: none; stroke: #ffd84a; stroke-width: 13; }
+  path { stroke: #fff; stroke-width: 11; }
+  text { font-family: var(--font-body); font-weight: 600; font-size: 72px; fill: #fff; }
+  .panel { padding: clamp(44px, 6vw, 110px) var(--edge); }
+  .panel .lede { margin-top: 28px; }
+  ol { list-style: none; display: grid; gap: 22px; margin: 38px 0; }
+  li .h3 { margin-bottom: 2px !important; }
+  @media (min-width: 960px) {
+    .split { grid-template-columns: 56.25% 1fr; min-height: min(56.25vw, 1080px); }
+    .pic { padding: 0; display: grid; place-items: center; }
+    .photo { width: 100%; margin: 0; }
+    .panel { align-self: center; max-width: 720px; padding-top: 104px; }
+    text { font-size: 66px; }
+  }
+  /* The detector at work: one shot found after another. */
+  @media (prefers-reduced-motion: no-preference) {
+    g { transform-box: fill-box; transform-origin: 0 50%; }
+    :global(.js) g { opacity: 0; scale: 1.35; transition: opacity 0.2s ease, scale 0.5s var(--ease); transition-delay: calc(0.5s + var(--i) * 0.22s); }
+    :global(.js) .photo.in g { opacity: 1; scale: 1; }
+  }
+</style>

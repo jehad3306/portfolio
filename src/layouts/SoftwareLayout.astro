@@ -1,0 +1,11 @@
+---
+// Software pages: injects the Schibsted/cobalt theme into BaseLayout's theme
+// slot. Only software pages import this, so only they bundle this font/palette.
+import BaseLayout from './BaseLayout.astro';
+import ThemeSoftware from '../components/ThemeSoftware.astro';
+const props = Astro.props;
+---
+<BaseLayout {...props} theme="software" current="software">
+  <ThemeSoftware slot="theme" />
+  <slot />
+</BaseLayout>

@@ -1,0 +1,17 @@
+/* Shared by the three game project pages. */
+/* Lines up with the full-width pictures on large screens. */
+.game .sec > * { max-width: 1792px; }
+.game { --note: var(--dim); }
+.game .accent { color: var(--accent); }
+.game .link { color: #fff; text-decoration-color: var(--accent); }
+.game .big { font-size: clamp(94px, 12.25vw, 236px); }
+.game .h-l { font-size: clamp(46px, 5.6vw, 104px); }
+.game .strong { color: #fff; font-weight: 650; font-size: clamp(21px, 1.5vw, 25px); line-height: 1.3; }
+
+/* Headings rise into place from behind a straight edge. */
+.head { overflow: hidden; padding-top: 0.12em; margin-top: -0.12em; }
+.head > span { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .head > span { translate: 0 112%; transition: translate 0.9s var(--ease); }
+  .js .head.in > span { translate: none; }
+}

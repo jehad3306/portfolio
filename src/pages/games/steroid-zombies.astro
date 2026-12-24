@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import GameProjectLayout from '../../layouts/GameProjectLayout.astro';
+import zop from '../../assets/games/zop.jpg';
+import play1 from '../../assets/games/flow-gameplay-1.jpg';
+import cover from '../../assets/games/flow-cover.jpg';
+import play2 from '../../assets/games/flow-gameplay-2.jpg';
+import fig19 from '../../assets/games/flow-fig19-dark.jpg';
+import fig25 from '../../assets/games/flow-fig25-dark.jpg';
+---
+<GameProjectLayout slug="steroid-zombies" title="Steroid Zombies" description="An isometric survival shooter in Unreal Engine 5, built by hand to ask whether a game can read how you play and keep you at the edge of your ability.">
+  <section class="title">
+    <div class="pic" data-cover><Image src={zop} alt="Dark street seen from above. A flashlight beam, a green pickup and a red ring around the player." widths={[800, 1400, 2000]} sizes="(max-width: 900px) 200vw, 100vw" loading="eager" fetchpriority="high" /></div>
+    <div class="over">
+      <h1 class="big accent">Steroid<br />Zombies</h1>
+      <p>An isometric survival shooter in Unreal Engine 5. It was my master&rsquo;s thesis, and the whole game exists to answer one question:</p>
+      <p class="question">Can a game read how you play, and keep you right at the edge of your ability?</p>
+      <p class="note">Master&rsquo;s thesis, University of South-Eastern Norway, 2026. Solo project.</p>
+    </div>
+  </section>
+
+  <section class="fights">
+    <div class="shots" data-in>
+      <div class="shot a" style="--i:0"><Image src={play1} alt="Gameplay: the player's flashlight on a dark street between two police cars, health bar top left, weapons bottom right" widths={[720, 1100, 1620]} sizes="(max-width: 1000px) 100vw, 66vw" loading="lazy" /></div>
+      <div class="shot b" style="--i:1"><Image src={cover} alt="Gameplay: the screen edge turns red as the player takes damage" widths={[400, 720, 1000]} sizes="(max-width: 1000px) 50vw, 33vw" loading="lazy" /></div>
+      <div class="shot c" style="--i:2"><Image src={play2} alt="Gameplay: a green pickup and a glowing red ring in the dark" widths={[400, 720, 1000]} sizes="(max-width: 1000px) 50vw, 33vw" loading="lazy" style="object-position:50% 92%" /></div>
+    </div>
+    <div class="words">
+      <h2 class="h-l head" data-in><span>The game fights back</span></h2>
+      <p class="reveal">Every round sets a kill quota. Meet it, and the next wave brings <b>more enemies, new types and harder ones</b>.</p>
+      <p class="reveal">The world is almost black. Your flashlight shows a few metres at a time, so police lights, fire and glowing pickups guide you.</p>
+      <p class="reveal">When you run low on resources, buffs spawn. Get to them and you stay in the fight.</p>
+      <p class="hand rule" data-in><b>Every system is hand-made in Blueprint</b>: movement, aim, weapons, waves, enemies, buffs and HUD. No AI touched the game itself.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="h-l head" data-in><span>Then I tested it on real players</span></h2>
+    <div class="steps">
+      <div class="reveal" style="--i:0"><span class="num an">15</span><h3 class="plain">players, to find the signal</h3><p>The game logs health, damage, kills, accuracy, position and buff use. Can that data predict how much flow a player reports?</p></div>
+      <div class="reveal" style="--i:2"><span class="num an">1000+</span><h3 class="plain">training episodes</h3><p>A reinforcement-learning agent played director: easier, same or harder each wave, rewarded for keeping a simulated player in flow.</p></div>
+      <div class="reveal" style="--i:4"><span class="num an">19</span><h3 class="plain">new players, to test it</h3><p>Adaptive mode against fixed easy and fixed hard.</p></div>
+    </div>
+    <div class="results">
+      <figure>
+        <div class="chart" data-in><Image src={fig19} alt="Line chart of the agent's choices over training. Harder rises to about 90 percent while easier and same fall towards zero." widths={[560, 1000]} sizes="(max-width: 760px) 100vw, 38vw" loading="lazy" /></div>
+        <figcaption class="note">What the agent chose as it trained.</figcaption>
+      </figure>
+      <figure>
+        <div class="chart" data-in><Image src={fig25} alt="Box plot of flow scores for easy, hard and adaptive mode" widths={[560, 1000]} sizes="(max-width: 760px) 100vw, 30vw" loading="lazy" /></div>
+        <figcaption class="note">Flow score per mode.</figcaption>
+      </figure>
+      <div class="learned reveal">
+        <h3 class="plain">What I learned</h3>
+        <p>Adaptive mode got the highest average flow and the most even scores, though the gap was too small to be statistically certain. The agent also learned to favour &ldquo;harder&rdquo;. <b>How you reward the system matters as much as the algorithm.</b></p>
+        <p class="note">Machine-learning code was AI-assisted.</p>
+        <p><a class="link" href="/adaptive-difficulty">See the software side: Adaptive difficulty</a></p>
+      </div>
+    </div>
+  </section>
+</GameProjectLayout>
+
+<style>
+  .title { background: #0d0d0f; }
+  .pic { overflow: hidden; }
+  .pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .over { position: relative; padding: 28px var(--edge) 56px; }
+  .over p { max-width: 32em; margin-top: 28px; font-size: clamp(18px, 1.3vw, 22px); }
+  .over .question { max-width: 20em; color: #fff; font-weight: 650; line-height: 1.3; font-size: clamp(24px, 1.95vw, 34px); }
+  .over .note { font-size: 17px; color: var(--dim); }
+  @media (max-width: 900px) {
+    .pic { height: min(96vw, 520px); }
+    .pic :global(img) { object-position: 64% 50%; }
+    .big { font-size: min(27vw, 170px); }
+  }
+  @media (min-width: 901px) {
+    .title { display: grid; }
+    .pic, .over { grid-area: 1 / 1; }
+    .pic { min-height: 100%; height: max(56.25vw, 100%); max-height: 1100px; }
+    .over { align-self: center; padding-block: clamp(110px, 9vw, 150px) 48px; width: min(100%, 1728px); }
+  }
+
+  .fights { display: grid; background: #0d0d0f; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-content: start; }
+  .shot { overflow: hidden; }
+  .shot.a { grid-column: 1 / -1; aspect-ratio: 1050 / 592; }
+  .shot.b, .shot.c { aspect-ratio: 532 / 300; }
+  .shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .words { padding: clamp(40px, 4vw, 64px) var(--edge); }
+  .words p { margin-top: 28px; max-width: 34em; font-size: clamp(18px, 1.25vw, 21px); }
+  .words .hand { --rule: var(--red); margin-top: 40px; padding-top: 26px; }
+  .hand::before { height: 3px; }
+  @media (min-width: 1001px) { .fights { grid-template-columns: 66% 1fr; } .words { padding-left: clamp(32px, 3.2vw, 60px); align-self: center; } }
+
+  .plain { font-family: var(--font-body); text-transform: none; font-weight: 650; letter-spacing: 0; line-height: 1.3; color: #fff; }
+  .steps { display: grid; gap: 40px; margin-top: clamp(36px, 4vw, 64px); }
+  .num { display: block; margin-bottom: 14px; color: var(--red); font-size: clamp(92px, 7.5vw, 136px); }
+  .steps p { max-width: 26em; }
+  .results { display: grid; gap: 44px 28px; margin-top: clamp(48px, 5vw, 80px); }
+  .chart :global(img) { width: 100%; }
+  figcaption { margin-top: 14px; }
+  .learned p + p { margin-top: 18px; }
+  @media (min-width: 761px) {
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .results { grid-template-columns: 1.27fr 1fr; }
+    .chart :global(img) { height: clamp(240px, 20vw, 330px); object-fit: contain; object-position: 0 0; }
+    .learned { grid-column: 1 / -1; max-width: 42em; }
+  }
+  @media (min-width: 1101px) { .results { grid-template-columns: 1.27fr 1fr 0.95fr; } .learned { grid-column: auto; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The street lights up one picture at a time. */
+    :global(.js) .shot :global(img) { opacity: 0; transition: opacity 0.8s calc(var(--i) * 220ms) ease; }
+    :global(.js) .in .shot :global(img) { opacity: 1; }
+    :global(.js) .chart :global(img) { clip-path: inset(0 100% 0 0); transition: clip-path 1.5s 0.2s cubic-bezier(0.6, 0, 0.2, 1); }
+    :global(.js) .chart.in :global(img) { clip-path: inset(0); }
+  }
+</style>

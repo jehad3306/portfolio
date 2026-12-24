@@ -1,326 +1,150 @@
 ---
-import '../styles/global.css';
+import SoftwareLayout from '../layouts/SoftwareLayout.astro';
 import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Work from '../components/Work.astro';
-import Contact from '../components/Contact.astro';
-import World from '../components/World.astro';
-import BookingScreens from '../components/BookingScreens.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import ContactSoftware from '../components/ContactSoftware.astro';
 
-// World media assets
-import flowCover from '../assets/flow-cover.jpg';
-import flowFig19 from '../assets/flow-fig19.jpg';
-import flowFig25 from '../assets/flow-fig25.jpg';
-import flowGameplay1 from '../assets/flow-gameplay-1.jpg';
-import flowGameplay2 from '../assets/flow-gameplay-2.jpg';
-import nidaaCountdown from '../assets/nidaa-countdown.jpg';
-import nidaaPrayerList from '../assets/nidaa-prayer-list.png';
-import nidaaTimetable from '../assets/nidaa-timetable.png';
-import nidaaJiyan from '../assets/nidaa-jiyan.png';
-import nidaaSettings from '../assets/nidaa-settings.png';
+import { projects } from '../data/projects';
 
-const w1 = {
-  id: 'w1',
-  kick: '01 — Client work',
-  title: 'Booking &amp; HR platform',
-  lede: 'One web platform for a Norwegian consultancy to run its people and its work — clients, employees, orders, messaging and feedback, in real time. Co-built from scratch; shipped, live, and still running.',
-  meta: [
-    { label: 'Client', value: 'Brobyggere AS' },
-    { label: 'Role', value: 'Systemutvikler (software developer)' },
-    { label: 'Period', value: 'Feb 2025 – Mar 2026' },
-    { label: 'Basis', value: "Part-time, alongside my master's" },
-    { label: 'Team', value: '2 developers' },
-    { label: 'Status', value: 'Live' },
-  ],
-  divider: 'Behind it',
-  rows: [
-    { h: 'The problem', p: 'Brobyggere had mobile apps, but operations lived scattered across tools — booking, HR and communication in different places, none of them talking. They needed close to everything in one place, on the web.' },
-    { h: 'What I did', p: 'My first industry project: I scoped the stack and set realistic expectations, then built the live chat, employee, customer and feedback modules — frontend logic and Firebase wiring. I chose React and Firebase knowing neither, and spent roughly the first four months building unassisted — that is where I actually learned them. AI assistance came later, in a codebase I had already built and could read. My teammate built the order and completed-order modules; I reviewed and quality-assured them. Learning while shipping to real users was the actual challenge, and it worked.' },
-    { h: 'The tech', chips: ['React', 'Firebase', 'Real-time', 'Full CRUD', 'Live chat'] },
-  ],
-  mediaLabel: 'Recreated screens — fictional data (the product is confidential)',
-};
+const howIWork = [
+  { h: 'I decide', p: 'What to build, for whom, and what happens when things go wrong.', e: 'Nidaa: stay quiet when the times are unknown.' },
+  { h: 'It builds', p: 'I write a spec, the agent proposes, I choose and it writes the code.', e: 'Nidaa: features built from written specs.' },
+  { h: 'I try to break it', p: 'I use it like a real person would, on a real device, before anyone else does.', e: 'Sorted: the ordering bug in duplicate mode.' },
+  { h: 'I ship it', p: 'Signing, store listing, privacy, review, release.', e: 'Nidaa: on Google Play, several versions in.' },
+];
 
-const w2 = {
-  id: 'w2',
-  embers: true,
-  kick: "02 — Master's thesis · Game AI",
-  title: 'Flow — <em>Steroid Zombies</em>',
-  lede: 'An isometric zombie survival shooter built in Unreal Engine 5 to test a question from flow theory: can a reinforcement-learning system that adjusts difficulty on the fly produce more flow in players than fixed difficulty settings?',
-  meta: [
-    { label: 'Context', value: 'MSc thesis, USN' },
-    { label: 'Year', value: '2026' },
-    { label: 'Role', value: 'Solo — Blueprint by hand; RL AI-assisted' },
-    { label: 'Status', value: 'Concluded' },
-  ],
-  cover: { img: flowCover.src, alt: 'Steroid Zombies — mid-wave gameplay' },
-  rows: [
-    { h: 'The game', p: 'WASD to move, mouse to aim, weapons to switch, buffs that spawn as resources run low. Each round sets a kill quota — and the fight answers back with more enemies, new types, harder ones.' },
-    { h: 'What I did', p: "Built the entire game solo in Unreal Engine 5 — every system authored by hand in Blueprint, node by node, with no AI anywhere near it — and designed the telemetry (health, damage taken, kills, accuracy, positioning, buff use). Then ran a three-phase study: first test whether gameplay data can predict players' reported flow (15 players); then train a PPO reinforcement-learning agent against a simulated player, rewarding it for keeping each wave in a flow state; finally test the adaptive mode with 19 new players against static easy and hard modes. The machine-learning implementation was AI-assisted — the game and its systems were not." },
-    { h: 'The honest result', p: "The adaptive mode scored the highest mean flow of the three modes, with the tightest spread — but not by a statistically significant margin, and the trained agent developed a bias toward always increasing difficulty. The sharpest finding: reward design and training setup mattered as much as the algorithm itself. Honestly framed in the thesis as a technical proof of concept, in a genre where this hadn't been tested before." },
-    { h: 'The tech', chips: ['Unreal Engine 5', 'Blueprints', 'Dynamic difficulty adjustment', 'Telemetry', 'Reinforcement learning (AI-assisted)', 'Python (analysis)'] },
-  ],
-  mediaLabel: 'From the thesis — what the agent learned, and how it landed',
-};
-
-const w3 = {
-  id: 'w3',
-  kick: '03 — Personal product · Android',
-  title: 'Nidaa <span class="ar">— نداء, "the call"</span>',
-  lede: 'A prayer-times app that works anywhere. It computes your times from your location — GPS, any city from a bundled offline list, or coordinates you type — timezone-aware and fully offline. A calm countdown to the next prayer, wudu reminders, the adhan as an exact alarm even with the phone locked. Or join a room: one person imports a published timetable, and their whole group follows the same times automatically. No accounts, no ads, no sprawl: one thing, done with care.',
-  meta: [
-    { label: 'Type', value: 'Personal product' },
-    { label: 'Year', value: '2026' },
-    { label: 'Role', value: 'Product owner' },
-    { label: 'Status', value: 'Live on Google Play' },
-  ],
-  cta: { href: 'https://play.google.com/store/apps/details?id=com.jehad.nidaa', label: 'View on Google Play' },
-  intro: { img: nidaaCountdown.src, alt: 'Countdown to the next prayer, with a progress ring and cupped-hands illustration.' },
-  divider: 'Behind it',
-  rows: [
-    { h: 'The problem', p: 'Knowing when to pray should be effortless, wherever you are — and prayer is often shared, with groups agreeing to pray together at set times. Nidaa covers both. It computes your times from your location — GPS, a city from a bundled offline list, or coordinates you enter — timezone-aware and fully offline. And for groups, a host creates a room, others join, and the same times live on every phone; the host can adjust them for today, for the week, or for the whole month, and it updates for everyone instantly.' },
-    { h: "What's in it", p: "A countdown to the next prayer, wudu reminders, and the adhan as an exact alarm that fires even when the phone is locked. An always-on timetable page with week and month views, computed on the phone and scrollable years ahead with no end date — it highlights today and the next prayer, and flags the nights the clocks change for daylight-saving (v1.3). Home-screen widgets: a small next-prayer tile and a large today's-times panel. And adhan controls — set how long it plays, or point it at your own sound file." },
-    { h: 'My role', p: 'Product owner and sole decision-maker. I took Nidaa through the entire Google Play release myself — app signing, the store listing, the privacy policy, the policy declarations, the review correspondence and the rollout — and ran several rounds of acceptance testing before approving each release to production. It is now live worldwide, in three languages (English, Norwegian, Arabic) with full right-to-left support.' },
-    { h: 'Calls I made', p: "I dropped the planned Stripe integration and pointed donations straight at the organisation's existing Vipps channel — less to maintain, and it meets people where they already give. I caught that timetable import was one-shot and locked, when admins would obviously need to edit times after importing them." },
-    { h: 'A design principle', p: "When a group's timetable lapses, the app has to go silent and say so — never fall back to a calculated time that might be wrong. That was my call, and every fallback in Nidaa follows it: silence plus a visible warning beats wrong confidence." },
-    { h: 'Privacy by construction', p: 'No accounts — sync runs on an invisible anonymous identity — and analytics are four aggregate counters with no per-user trail. Your location never leaves the phone: coordinates are used only on-device to compute times, never sent to a server and never logged.' },
-    { h: 'The tech', chips: ['React', 'Capacitor', 'Kotlin', 'Firebase', 'Exact alarms', 'Claude Code', '3 languages · RTL'] },
-  ],
-  mediaLabel: 'More of the app — the day, the week, giving, and settings',
-};
+const background = [
+  { y: '2026', h: 'Nidaa released', p: 'Android app on Google Play.' },
+  { y: '2026', h: 'MSc Computer Science', p: 'University of South-Eastern Norway. Thesis on adaptive difficulty with AI.' },
+  { y: '2025 to 2026', h: 'Software developer, Brobyggere', p: '20 percent beside my studies, full time in the summer of 2025.' },
+  { y: '2024', h: 'BSc Computer Engineering', p: 'University of South-Eastern Norway. Cyber-physical systems.' },
+];
 ---
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jehad Babawat — Portfolio</title>
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-</head>
-<body>
+<SoftwareLayout
+  title="Jehad Babawat, software and AI developer"
+  description="Developer with a master's in computer science. I find the problem, build the thing, and stay until it works. React, Firebase, Python and AI agents."
+>
+  <Hero
+    word="Portfolio"
+    heading="Jehad Babawat, software and AI developer"
+    role="Software and AI developer"
+    year="2026"
+    current="software"
+  />
 
-<nav class="nav">
-  <span>Jehad&nbsp;Babawat</span>
-  <div class="links"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></div>
-</nav>
+  <section class="work" aria-label="Selected work">
+    <div class="wrap work-grid">
+      <div class="intro">
+        <h2>Things people can use.</h2>
+        <p>I am a developer with a master&rsquo;s in computer science. I like the whole road: finding the problem, building the thing, and watching someone use it.</p>
+        <p>Some of this I wrote line by line. Some I designed and directed with AI agents. Each page says which.</p>
+      </div>
+      <div class="list">
+        {projects.map((p) => <ProjectRow {...p} />)}
+      </div>
+    </div>
+  </section>
 
-<main id="home">
-  <Hero />
-  <About />
-  <Work />
-  <Contact />
-</main>
+  <section class="ai" aria-label="How I work with AI">
+    <div class="wrap">
+      <h2>How I work with AI</h2>
+      <ul class="rows">
+        {howIWork.map((r) => (
+          <li class="airow rule" data-in>
+            <span class="ah">{r.h}</span>
+            <span class="ap">{r.p}</span>
+            <span class="ae">{r.e}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-<!-- WORLD 1 -->
-<World {...w1}>
-  <BookingScreens />
-</World>
+  <section class="tb" aria-label="Toolbox and background">
+    <div class="wrap tb-grid">
+      <div class="toolbox">
+        <h2>Toolbox</h2>
+        <p class="k">Built real things with</p>
+        <p class="big reveal">React, Firebase, Python, OpenCV, Unreal Engine</p>
+        <p class="k">Work with every week</p>
+        <p class="big reveal">Claude Code, Git, Netlify</p>
+        <p class="k">Know my way around</p>
+        <p class="mid reveal">JavaScript, SQL, C++, Snowflake, Jira</p>
+        <p class="k">Speak</p>
+        <p class="mid reveal">Norwegian and English</p>
+      </div>
+      <div class="bg">
+        <h2>Background</h2>
+        <ul class="timeline" data-in>
+          {background.map((b, i) => (
+            <li class="rule reveal" style={`--i:${i}`}>
+              <span class="y">{b.y}</span>
+              <div>
+                <h3>{b.h}</h3>
+                <p>{b.p}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
 
-<!-- WORLD 2 -->
-<World {...w2}>
-  <div class="figure-block">
-    <div class="figcap"><h4>Fig. 19 — the mechanism</h4>
-      <p>Over 1,000 training episodes the agent's choices collapsed toward one behavior: "Harder" climbed to ~90–95% while "Same" and "Easier" faded to zero. It was meant to balance the player up and down — instead it just kept cranking difficulty. That bias came from how I shaped the reward, not from the algorithm.</p></div>
-    <div class="figframe"><img alt="Figure 19 — action distribution over training: Harder dominates" src={flowFig19.src}></div>
-  </div>
+  <ContactSoftware />
+</SoftwareLayout>
 
-  <p class="bridge">So the agent was biased — but did players actually notice? The human study tells a more forgiving story.</p>
-
-  <div class="figure-block">
-    <div class="figcap"><h4>Fig. 25 — the outcome</h4>
-      <p>With 19 real players, the adaptive mode (DDA) produced the tightest, highest-centered spread of flow scores of the three conditions — but the margin over static Easy and Hard wasn't statistically significant. The system supported flow; it just didn't beat fixed difficulty.</p></div>
-    <div class="figframe"><img alt="Figure 25 — flow score distribution across Easy, Hard and DDA conditions" src={flowFig25.src}></div>
-  </div>
-  <div class="wshots">
-    <figure><img alt="Gameplay — holding a lane against the horde" src={flowGameplay1.src}><figcaption>Holding the lane</figcaption></figure>
-    <figure><img alt="Gameplay — surrounded, low resources" src={flowGameplay2.src}><figcaption>Surrounded, low on everything</figcaption></figure>
-  </div>
-</World>
-
-<!-- WORLD 3 -->
-<World {...w3}>
-  <div class="shots3">
-    <figure><img alt="The day's five prayers plus sunrise, each with wudu and adhan toggles." src={nidaaPrayerList.src}><figcaption>The day</figcaption></figure>
-    <figure><img alt="The weekly timetable view — prayer times for the whole week, today highlighted." src={nidaaTimetable.src}><figcaption>The week</figcaption></figure>
-    <figure><img alt="The organisation pane supporting a humanitarian group, with a direct Vipps donation link." src={nidaaJiyan.src}><figcaption>Giving</figcaption></figure>
-    <figure><img alt="Settings: prayer-time source, reminders, adhan, theme, language and updates." src={nidaaSettings.src}><figcaption>Settings</figcaption></figure>
-  </div>
-</World>
-
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image">
-  <button class="lbclose" id="lbclose">close ✕</button>
-  <img id="lbimg" alt="">
-  <figcaption id="lbcap"></figcaption>
-</div>
-
-<script>
-import gsap from 'gsap';
-
-(function(){
-  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var hasGsap=function(){return typeof gsap!=='undefined';};
-
-  var subject=document.getElementById('subject');
-  if(!reduce&&subject){
-    window.addEventListener('mousemove',function(e){
-      var nx=e.clientX/window.innerWidth-.5,ny=e.clientY/window.innerHeight-.5;
-      subject.style.transform='translateY('+(ny*-6)+'px) translateX('+(nx*-5)+'px)';
-    });
+<style>
+  /* Work */
+  /* Same cream as the hero, so the portrait fades straight into it. */
+  .work { background: var(--cream); --line: #cfc6ae; padding: clamp(56px, 9vw, 120px) 0; }
+  .work-grid { display: grid; grid-template-columns: 1fr; gap: clamp(32px, 5vw, 56px); }
+  .intro h2 { font-size: clamp(40px, 6vw, 74px); }
+  .intro p { margin-top: 20px; max-width: 460px; font-size: clamp(18px, 2vw, 21px); }
+  @media (min-width: 900px) {
+    .work-grid { grid-template-columns: minmax(320px, 480px) 1fr; gap: 64px; align-items: start; }
+    .intro { position: sticky; top: 96px; }
   }
 
-  var reveals=document.querySelectorAll('.reveal');
-  function showAll(){reveals.forEach(function(n){n.classList.add('in');});}
-  if(reduce){ showAll(); }
-  else if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
-    },{threshold:0.08, rootMargin:'0px 0px -8% 0px'});
-    reveals.forEach(function(n){io.observe(n);});
-    // fail-safe: reveal anything still hidden in the viewport, and never let content stay stuck
-    setTimeout(function(){
-      reveals.forEach(function(n){
-        var r=n.getBoundingClientRect();
-        if(r.top < window.innerHeight*1.2) n.classList.add('in');
-      });
-    }, 600);
-  } else {
-    showAll();
+  /* How I work with AI */
+  .ai { background: var(--dark); color: #fff; padding: clamp(56px, 9vw, 120px) 0; }
+  .ai h2 { color: #fff; font-size: clamp(40px, 6.5vw, 104px); }
+  .rows { margin-top: clamp(28px, 4vw, 48px); }
+  .airow {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px 40px;
+    padding: clamp(22px, 3vw, 34px) 0;
+    --rule: #4a453c;
+  }
+  .ah { font-family: var(--font-head); font-weight: 700; letter-spacing: -0.03em; font-size: clamp(30px, 4vw, 44px); color: #fff; }
+  .ap { color: #d7d3c8; font-size: 20px; max-width: 460px; }
+  .ae { color: #a9b8ff; font-size: 20px; }
+  @media (min-width: 820px) {
+    .airow { grid-template-columns: 1.1fr 1fr 1fr; align-items: baseline; }
   }
 
-  var home=document.getElementById('home');
-  var openWorld=null,lastFolder=null,scrollY=0,tl=null;
+  /* Each step reads left to right: I act, what it means, the real example. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .airow > span { opacity: 0; translate: -18px 0; transition: opacity 0.6s ease, translate 0.8s var(--ease); }
+    :global(.js) .airow > .ap { transition-delay: 0.16s; }
+    :global(.js) .airow > .ae { transition-delay: 0.32s; }
+    :global(.js) .airow.in > span { opacity: 1; translate: none; }
+  }
 
-  function showInstant(world){
-    world.classList.add('open');world.style.opacity=1;
-    world.querySelectorAll('.wa').forEach(function(n){n.style.opacity=1;n.style.transform='none';});
-    home.style.display='none';focusWorld(world);
+  /* Toolbox and Background */
+  .tb { background: var(--cream); padding: clamp(56px, 9vw, 120px) 0; }
+  .tb-grid { display: grid; grid-template-columns: 1fr; gap: clamp(48px, 7vw, 72px); }
+  .tb h2 { font-size: clamp(40px, 6vw, 84px); }
+  .toolbox .k { margin-top: 28px; font-size: 18px; color: var(--muted); }
+  .toolbox .k:first-of-type { margin-top: 24px; }
+  .toolbox .big { font-size: clamp(30px, 3.6vw, 46px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.12; color: var(--ink); margin-top: 6px; }
+  .toolbox .mid { font-size: clamp(24px, 2.6vw, 32px); font-weight: 650; letter-spacing: -0.025em; line-height: 1.2; color: var(--muted); margin-top: 6px; }
+  .timeline { margin-top: 20px; }
+  .timeline li { display: grid; grid-template-columns: 110px 1fr; gap: 20px; padding: 22px 0; --rule: #cfc6ae; }
+  .timeline .y { font-size: 18px; font-weight: 600; color: var(--cobalt); }
+  .timeline h3 { font-size: 23px; }
+  .timeline p { margin-top: 4px; font-size: 18px; }
+  @media (min-width: 900px) {
+    .tb-grid { grid-template-columns: 1fr 1fr; gap: 80px; }
   }
-  function open(folder,ev){
-    var world=document.getElementById(folder.getAttribute('data-world'));
-    if(!world)return;
-    lastFolder=folder;openWorld=world;scrollY=window.scrollY;
-    document.body.style.overflow='hidden';
-    if(world.id==='w2')startEmbers();
-    if(reduce||!hasGsap()){showInstant(world);return;}
-    var x=(ev&&ev.clientX)||innerWidth/2,y=(ev&&ev.clientY)||innerHeight/2;
-    var rMax=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-    world.classList.add('open');
-    if(tl)tl.kill();
-    gsap.set(world,{opacity:1,clipPath:'circle(0px at '+x+'px '+y+'px)'});
-    focusWorld(world);
-    tl=gsap.timeline()
-      .to(home,{scale:.985,opacity:.55,duration:.5,ease:'power2.out',transformOrigin:'50% 50%'},0)
-      .to(world,{clipPath:'circle('+rMax+'px at '+x+'px '+y+'px)',duration:.75,ease:'expo.inOut'},0)
-      .add(function(){gsap.set(world,{clipPath:'none'});home.style.display='none';})
-      .fromTo(world.querySelectorAll('.wa'),{opacity:0,y:20},{opacity:1,y:0,duration:.5,stagger:.05,ease:'power3.out'},'-=0.3');
-  }
-  function close(){
-    if(!openWorld)return;
-    var world=openWorld,folder=lastFolder;
-    home.style.display='';window.scrollTo(0,scrollY);stopEmbers();
-    function done(){
-      world.classList.remove('open');world.style.opacity=0;
-      if(hasGsap())gsap.set(world,{clipPath:'none'});
-      world.querySelectorAll('.wa').forEach(function(n){n.style.opacity='';n.style.transform='';});
-      document.body.style.overflow='';
-      if(folder)folder.focus();openWorld=null;
-    }
-    if(reduce||!hasGsap()){done();return;}
-    var r=folder.querySelector('.no').getBoundingClientRect();
-    var x=r.left+r.width/2,y=r.top+r.height/2;
-    var rMax=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-    if(tl)tl.kill();
-    gsap.set(world,{clipPath:'circle('+rMax+'px at '+x+'px '+y+'px)'});
-    gsap.set(home,{scale:.985,opacity:.55});
-    tl=gsap.timeline()
-      .to(world.querySelectorAll('.wa'),{opacity:0,y:12,duration:.2,ease:'power2.in'},0)
-      .to(world,{clipPath:'circle(0px at '+x+'px '+y+'px)',duration:.65,ease:'expo.inOut'},0.05)
-      .to(home,{scale:1,opacity:1,duration:.5,ease:'power3.out'},'-=0.35')
-      .add(function(){done();});
-  }
-  function focusWorld(world){
-    var t=world.querySelector('.wtitle');
-    if(t){t.setAttribute('tabindex','-1');t.focus({preventScroll:true});}
-    world.scrollTop=0;
-  }
-  document.querySelectorAll('.folder[data-world]').forEach(function(f){f.addEventListener('click',function(ev){open(f,ev);});});
-  document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',close);});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&openWorld&&!document.getElementById('lightbox').classList.contains('on'))close();});
-
-  /* embers — subtle, fixed behind w2 content */
-  var eCvs=document.getElementById('embers'),eCtx=eCvs?eCvs.getContext('2d'):null,eRaf=null,embers=[];
-  function startEmbers(){
-    if(reduce||!eCvs)return;
-    var w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
-    eCvs.width=w*dpr;eCvs.height=h*dpr;eCvs.style.width=w+'px';eCvs.style.height=h+'px';
-    eCtx.setTransform(dpr,0,0,dpr,0,0);
-    embers=[];for(var i=0;i<36;i++)embers.push(newEmber(w,h,true));
-    cancelAnimationFrame(eRaf);
-    (function loop(){
-      eCtx.clearRect(0,0,w,h);
-      for(var i=0;i<embers.length;i++){
-        var p=embers[i];
-        p.y-=p.v;p.x+=Math.sin(p.y*.02+p.ph)*.5;p.life-=.004;
-        if(p.y<-12||p.life<=0)embers[i]=newEmber(w,h,false);
-        eCtx.fillStyle='rgba('+p.col+','+(Math.max(0,p.life)*.8)+')';
-        eCtx.beginPath();eCtx.arc(p.x,p.y,p.r,0,Math.PI*2);eCtx.fill();
-      }
-      eRaf=requestAnimationFrame(loop);
-    })();
-  }
-  function newEmber(w,h,seed){
-    var hot=Math.random()<.4;
-    return {x:Math.random()*w,y:seed?Math.random()*h:h+10,
-      v:Math.random()*.8+.3,r:Math.random()*1.8+0.6,ph:Math.random()*6,
-      life:Math.random()*.7+.3,col:hot?'255,140,60':'227,53,43'};
-  }
-  function stopEmbers(){cancelAnimationFrame(eRaf);}
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden)stopEmbers();
-    else if(openWorld&&openWorld.id==='w2')startEmbers();
-  });
-
-  /* lightbox */
-  var lb=document.getElementById('lightbox'),lbimg=document.getElementById('lbimg'),lbcap=document.getElementById('lbcap');
-  function lbOpen(img,cap){lbimg.src=img.src;lbimg.alt=img.alt||'';lbcap.textContent=cap||img.alt||'';lb.classList.add('on');}
-  function lbClose(){lb.classList.remove('on');lbimg.src='';}
-  document.querySelectorAll('.wshots figure, .cover-media, .shots3 figure, .spot, #w2 .figframe').forEach(function(f){
-    f.addEventListener('click',function(e){
-      e.stopPropagation();
-      var img=f.querySelector('img'),cap=f.querySelector('figcaption');
-      lbOpen(img,cap?cap.textContent:'');
-    });
-  });
-  lb.addEventListener('click',lbClose);
-  document.getElementById('lbclose').addEventListener('click',function(e){e.stopPropagation();lbClose();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('on')){e.stopPropagation();lbClose();}});
-
-  /* slideshows — manual, no autoplay; each starts on its first slide */
-  document.querySelectorAll('.slideshow').forEach(function(show){
-    var track=show.querySelector('.sltrack');
-    var slides=show.querySelectorAll('.slide');
-    var dots=show.querySelectorAll('.sldot');
-    var idx=0;
-    function goTo(n){
-      idx=(n+slides.length)%slides.length;
-      track.style.transform='translateX(-'+(idx*100)+'%)';
-      dots.forEach(function(d,k){d.classList.toggle('on',k===idx);});
-    }
-    show.querySelectorAll('.slnav').forEach(function(b){
-      b.addEventListener('click',function(e){e.stopPropagation();goTo(idx+(+b.getAttribute('data-dir')));});
-    });
-    dots.forEach(function(d){
-      d.addEventListener('click',function(e){e.stopPropagation();goTo(+d.getAttribute('data-to'));});
-    });
-    goTo(0);
-  });
-})();
-</script>
-</body>
-</html>
+</style>

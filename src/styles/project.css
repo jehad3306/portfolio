@@ -1,0 +1,16 @@
+/* Shared type and spacing for the project pages. */
+:root { --edge: clamp(20px, 4vw, 64px); }
+.sec { padding: clamp(56px, 6vw, 96px) var(--edge); }
+.sec.first { padding-top: clamp(104px, 9vw, 140px); }
+.sec > * { max-width: 1472px; margin-inline: auto; }
+.t-xl { font-size: clamp(58px, 9.4vw, 150px); }
+.t-l { font-size: clamp(42px, 5.6vw, 88px); }
+.t-m { font-size: clamp(38px, 4.6vw, 74px); }
+.sec p, .panel p { font-size: clamp(18px, 1.25vw, 20px); line-height: 1.5; }
+.sec p.lede, .panel p.lede { font-size: clamp(19px, 1.45vw, 23px); }
+.sec :is(h3, .h3), .panel :is(h3, .h3) { font-size: clamp(21px, 1.6vw, 25px); margin-bottom: 6px; }
+.sec .note, .panel .note { font-size: 17px; line-height: 1.45; color: var(--note, #6b6457); }
+a.blue, .blue { color: var(--cobalt); }
+.part { padding-top: 26px; }
+.link { font-weight: 650; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-underline-offset 0.3s var(--ease); }
+.link:hover { text-underline-offset: 9px; }
