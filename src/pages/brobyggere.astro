@@ -1,6 +1,8 @@
 ---
 import ProjectLayout from '../layouts/ProjectLayout.astro';
 import BookingScreens from '../components/BookingScreens.astro';
+import Viewer from '../components/Viewer.astro';
+import Zoom from '../components/Zoom.astro';
 const built = [
   { screen: 'employees', h: 'Employees', p: 'The staff register: search, add, edit, and see who is available and who is experienced.', label: 'Employee list with contact details, skills and status' },
   { screen: 'customers', h: 'Customers', p: 'Every customer with contact details and quick actions on one card.', label: 'Customer cards with email, phone, address and quick actions' },
@@ -17,7 +19,7 @@ const built = [
         <h2 class="h3 blue">Still in use today</h2>
         <p class="when">Software developer, Feb 2025 to Mar 2026</p>
       </div>
-      <div class="screen chat" data-cover><BookingScreens screen="chat" label="The live chat: a list of conversations and an open message thread" /></div>
+      <div class="screen chat" data-cover><BookingScreens screen="chat" label="The live chat: a list of conversations and an open message thread" /><Zoom label="Live chat" /></div>
     </div>
   </section>
 
@@ -26,7 +28,7 @@ const built = [
     <div class="built">
       {built.map((b, i) => (
         <div class="reveal" style={`--i:${i * 2}`}>
-          <div class="screen"><BookingScreens screen={b.screen} label={b.label} /></div>
+          <div class="screen"><BookingScreens screen={b.screen} label={b.label} /><Zoom label={b.h} /></div>
           <h3>{b.h}</h3>
           <p>{b.p}</p>
         </div>
@@ -37,6 +39,7 @@ const built = [
       <p class="note">The product is confidential, so these screens are rebuilt with made-up names and data.</p>
     </div>
   </section>
+  <Viewer />
 </ProjectLayout>
 
 <style>
@@ -47,7 +50,7 @@ const built = [
   .text .h3 { margin-top: 34px; }
   .text .when { margin-top: 0; }
   /* Real HTML at its own size, scaled as a whole and cropped by the frame. */
-  .screen { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .screen { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
   .screen > :global(.ab-win) { width: 1180px; height: 660px; zoom: var(--zoom); border: 0; border-radius: 0; margin: 0; }
   .chat { --zoom: 0.68; margin-right: calc(var(--edge) * -1); border-right: 0; border-radius: 12px 0 0 12px; }
   .chat > :global(.ab-win) { height: 735px; }

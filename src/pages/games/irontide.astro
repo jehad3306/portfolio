@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import GameProjectLayout from '../../layouts/GameProjectLayout.astro';
 import SoundCircles from '../../components/SoundCircles.astro';
+import Viewer from '../../components/Viewer.astro';
+import Zoom from '../../components/Zoom.astro';
 import iop from '../../assets/games/iop.jpg';
 import drowned from '../../assets/games/drowned.jpg';
 import hud from '../../assets/games/hud.jpg';
@@ -93,8 +95,8 @@ const noise = [
         <p><b>Version 1.</b> The lanes could see each other, and nothing connected them. No loop, no real choices.</p>
       </div>
       <figure class="new reveal" style="--i:5">
-        <a href={v32.src} data-astro-reload><Image src={v32} alt="Plan of version 3.2, Quarry: two spawns joined by three bent lanes, with numbered climbs" widths={[700, 1202]} sizes="(max-width: 1000px) 100vw, 66vw" loading="lazy" /></a>
-        <figcaption class="note">Quarry, 150 &times; 90 m. Blue and red lines are each team&rsquo;s quiet route. Numbered circles are climbs, vaults and slides. <a class="link" href={v32.src} data-astro-reload>Open the map full size</a></figcaption>
+        <div class="plan"><Image src={v32} alt="Plan of version 3.2, Quarry: two spawns joined by three bent lanes, with numbered climbs" widths={[700, 1202]} sizes="(max-width: 1000px) 100vw, 66vw" loading="lazy" /><Zoom src={v32.src} label="The map, version 3.2" /></div>
+        <figcaption class="note">Quarry, 150 &times; 90 m. Blue and red lines are each team&rsquo;s quiet route. Numbered circles are climbs, vaults and slides. <a class="link" href={v32.src} data-zoom="Plan of version 3.2, Quarry" data-astro-reload>Open the map full size</a></figcaption>
       </figure>
       <p class="approved"><b>Version 3.2, approved.</b> Bent lanes, two different sides, and every climb has a purpose.</p>
     </div>
@@ -126,15 +128,17 @@ const noise = [
     </div>
     <div class="half" data-in style="--i:1">
       <Image src={pg} alt="The same pit in the game engine, with stone walls, timber, ivy and pine trees" widths={[640, 1194]} sizes="(max-width: 760px) 100vw, 50vw" loading="lazy" />
-      <div class="label"><h2 class="accent">Playable</h2><p>The same spot in Unreal Engine, with stone, timber, ivy and pines in place. <a class="link" href={pit.src} data-astro-reload>Open the full picture</a></p></div>
+      <div class="label"><h2 class="accent">Playable</h2><p>The same spot in Unreal Engine, with stone, timber, ivy and pines in place. <a class="link" href={pit.src} data-zoom="The Pit in Unreal Engine" data-astro-reload>Open the full picture</a></p></div>
     </div>
   </section>
+  <Viewer />
 </GameProjectLayout>
 
 <style>
   .title { background: rgb(15, 20, 43); }
   .title .pic { overflow: hidden; }
-  .title .pic :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* Held at the top, so a wide screen never crops a head. */
+  .title .pic :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
   .over { position: relative; display: grid; gap: 24px clamp(32px, 5vw, 90px); padding: 0 var(--edge) 48px; }
   .over h1 { color: #fff; }
   .over p { max-width: 32em; color: #f1ead9; font-size: clamp(19px, 1.45vw, 25px); }
@@ -148,12 +152,12 @@ const noise = [
   @media (min-width: 761px) {
     .title { display: grid; }
     .title .pic, .over { grid-area: 1 / 1; }
-    .title .pic { height: 56.25vw; min-height: 620px; max-height: 1100px; }
+    .title .pic { height: 56.25vw; min-height: 620px; max-height: max(620px, min(100svh, 1100px)); }
     .over { align-self: end; align-items: end; grid-template-columns: auto minmax(0, 1fr); width: min(100%, 1728px); }
   }
 
   .h-m { font-size: clamp(44px, 4.75vw, 92px); }
-  figure { position: relative; }
+  figure, .plan { position: relative; }
   .tide { display: grid; gap: 8px; }
   .tide figure { overflow: hidden; }
   .tide figure :global(img) { width: 100%; height: 100%; object-fit: cover; }

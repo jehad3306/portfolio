@@ -1,0 +1,76 @@
+---
+// The full-size view. One per page. Anything marked [data-zoom] opens here: a
+// link shows the picture it points to, a button shows the rebuilt screen next
+// to it. Without JavaScript the links still open the picture on its own.
+import SwitchButton from './SwitchButton.astro';
+---
+<dialog class="viewer" aria-label="Full size picture">
+  <div class="stage" data-stage></div>
+  <div class="leave"><SwitchButton close /></div>
+</dialog>
+
+<style>
+  .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; background: #0d0d0f; color: #fff; --focus: #fff; }
+  .viewer::backdrop { background: #0d0d0f; }
+  .leave { position: absolute; top: 20px; right: calc(clamp(20px, 4vw, 64px) - 6px); }
+  /* Fits the screen on a computer. On a phone it stays large and you pan. */
+  .stage { width: 100%; height: 100%; padding: 92px clamp(16px, 4vw, 64px) 32px; overflow: auto; display: grid; place-content: safe center; cursor: zoom-out; overscroll-behavior: contain; }
+  .stage :global(img) { width: var(--w); max-width: none; height: auto; }
+  .stage :global(.ab-win) { width: 1180px; height: 735px; zoom: var(--z); border: 0; border-radius: 10px; margin: 0; }
+  :global(html:has(.viewer[open])) { overflow: hidden; background: #0d0d0f; }
+  @media (prefers-reduced-motion: no-preference) {
+    .viewer { transition: opacity 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete; opacity: 0; }
+    .viewer[open] { opacity: 1; }
+    .stage { scale: 0.96; transition: scale 0.45s var(--ease); }
+    .viewer[open] .stage { scale: 1; }
+    @starting-style {
+      .viewer[open] { opacity: 0; }
+      .viewer[open] .stage { scale: 0.96; }
+    }
+  }
+</style>
+
+<script>
+  const fit = (stage: HTMLElement, w: number, h: number, most: number) => {
+    const phone = innerWidth <= 760;
+    const side = Math.min(64, Math.max(16, innerWidth * 0.04)) * 2;
+    const k = Math.min((innerWidth - side) / w, (innerHeight - 124) / h, most);
+    return phone ? Math.max(k, 860 / w) : k;
+  };
+  const size = (dialog: HTMLDialogElement) => {
+    const stage = dialog.querySelector<HTMLElement>('[data-stage]')!;
+    const img = stage.querySelector('img');
+    if (img?.naturalWidth) stage.style.setProperty('--w', `${fit(stage, img.naturalWidth, img.naturalHeight, 1.6) * img.naturalWidth}px`);
+    else if (!img) stage.style.setProperty('--z', String(fit(stage, 1180, 735, 2.4)));
+  };
+  // Capture phase, so the page router never sees a click that opens a picture.
+  document.addEventListener('click', (e) => {
+    const target = e.target as Element;
+    const dialog = document.querySelector<HTMLDialogElement>('.viewer');
+    if (!dialog) return;
+    if (dialog.open) {
+      if (target.closest('[data-close], [data-stage]')) dialog.close();
+      return;
+    }
+    const from = target.closest<HTMLElement>('[data-zoom]');
+    if (!from || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const stage = dialog.querySelector<HTMLElement>('[data-stage]')!;
+    if (from instanceof HTMLAnchorElement) {
+      const img = new Image();
+      img.alt = from.dataset.zoom ?? '';
+      img.onload = () => size(dialog);
+      img.src = from.href;
+      stage.replaceChildren(img);
+    } else {
+      stage.replaceChildren(from.parentElement!.querySelector('.ab-win')!.cloneNode(true));
+    }
+    dialog.showModal();
+    size(dialog);
+    stage.scrollTo(0, 0);
+  }, true);
+  addEventListener('resize', () => {
+    const dialog = document.querySelector<HTMLDialogElement>('.viewer[open]');
+    if (dialog) size(dialog);
+  });
+</script>

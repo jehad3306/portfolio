@@ -1,24 +1,32 @@
 ---
-// The one button: a window into the other portfolio. The disc carries the other
-// side's colours. It floods the button on hover or focus, and on click
-// PageTransition.astro opens the same circle across the whole page.
-const { current, onDark = false } = Astro.props;
+// The one button: a window into the other portfolio, filled with the other
+// side's colour. The disc floods it on hover or focus, and on click
+// PageTransition.astro opens the same circle across the whole page. In the hero
+// a wave and a strip of light pass through it now and then.
+// With `close` it is the way out of the full-size view, in the same shape.
+const { current, onDark = false, close = false } = Astro.props;
 const toGames = current !== 'games';
-const label = toGames ? 'Games' : 'Software';
+const label = close ? 'Go back' : toGames ? 'Games' : 'Software';
+const Tag = close ? 'button' : 'a';
+const attrs = close
+  ? { type: 'button', 'data-close': '', 'aria-label': label }
+  : { href: toGames ? '/games' : '/', 'data-portal': '', 'aria-label': `${label} portfolio` };
 ---
-<a class:list={['portal', toGames ? 'to-games' : 'to-software', { 'on-dark': onDark }]} href={toGames ? '/games' : '/'} data-portal aria-label={`${label} portfolio`}>
+<Tag class:list={['portal', close ? 'to-back' : toGames ? 'to-games' : 'to-software', { 'on-dark': onDark || close }]} {...attrs}>
   <span class="flood" aria-hidden="true"></span>
   <span class="label" aria-hidden="true">
-    {[...label].map((c, i) => <span class="ch" style={`--i:${i}`} data-c={c}>{c}</span>)}
+    {[...label].map((c, i) => <span class="ch" style={`--i:${i}`} data-c={c === ' ' ? '\u00a0' : c}>{c === ' ' ? '\u00a0' : c}</span>)}
   </span>
   <span class="disc" aria-hidden="true">
     <svg viewBox="0 0 24 24">
-      {toGames
+      {close
+        ? <path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        : toGames
         ? <path d="M9 6.5v11l9-5.5z" fill="currentColor" />
         : <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />}
     </svg>
   </span>
-</a>
+</Tag>
 
 <style>
   .portal {
@@ -34,13 +42,16 @@ const label = toGames ? 'Games' : 'Software';
     overflow: hidden;
     font-size: clamp(17px, 1.4vw, 22px);
     font-weight: 650;
+    background: var(--there);
+    color: var(--there-ink);
     translate: var(--mx) var(--my);
     transition: translate 0.45s var(--ease), scale 0.2s ease;
   }
+  .portal { --go: #f6a81c; --go-ink: #0d0d0f; --glint: rgb(255 255 255 / 0.38); }
   .to-games { --there: #0d0d0f; --there-ink: #e7e0cc; }
-  .to-software { --there: #1f3fd6; --there-ink: #fff; }
   .on-dark { --there: #e7e0cc; --there-ink: #0d0d0f; }
-  .flood, .disc { background: var(--there); border-radius: 50%; }
+  .to-software { --there: #1f3fd6; --there-ink: #fff; --go: #fff; --go-ink: #1f3fd6; }
+  .flood, .disc { background: var(--go); border-radius: 50%; }
   .flood {
     position: absolute;
     right: 6px; top: 6px;
@@ -52,13 +63,13 @@ const label = toGames ? 'Games' : 'Software';
     display: grid;
     place-items: center;
     width: 44px; height: 44px;
-    color: var(--there-ink);
+    color: var(--go-ink);
   }
-  .disc svg { width: 24px; height: 24px; transition: rotate 0.55s var(--ease), scale 0.55s var(--ease); }
+  .disc svg { width: 24px; height: 24px; transition: rotate 0.55s var(--ease), scale 0.55s var(--ease), translate 0.55s var(--ease); }
   .label { position: relative; display: inline-flex; overflow: hidden; line-height: 1.3; }
   /* Each letter has a twin below it in the other side's ink; both roll up. */
   .ch { position: relative; display: inline-block; transition: translate 0.45s calc(var(--i) * 28ms) var(--ease); }
-  .ch::after { content: attr(data-c); position: absolute; left: 0; top: 100%; color: var(--there-ink); }
+  .ch::after { content: attr(data-c); position: absolute; left: 0; top: 100%; color: var(--go-ink); }
 
   .portal:focus-visible { outline-offset: 2px; border-radius: 28px; }
   .portal:active { scale: 0.96; }
@@ -66,10 +77,45 @@ const label = toGames ? 'Games' : 'Software';
     .portal:hover .flood { scale: 9; }
     .portal:hover .ch { translate: 0 -100%; }
     .portal:hover.to-games svg { rotate: 120deg; scale: 1.15; }
+    .portal:hover.to-back svg { translate: -3px 0; scale: 1.15; }
     .portal:hover.to-software svg { rotate: 180deg; scale: 1.15; }
   }
   .portal:is(:focus-visible, :active) .flood { scale: 9; }
   .portal:is(:focus-visible, :active) .ch { translate: 0 -100%; }
+
+  /* At rest in the hero: letters and disc move like a wave, light follows. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.hero) .portal::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 46px;
+      pointer-events: none;
+      transform: translateX(-90px) skewX(-20deg);
+      background: linear-gradient(90deg, transparent, var(--glint), transparent);
+    }
+    :global(.hero) .portal:not(:hover, :focus-visible, :active) {
+      & .label { overflow: visible; }
+      & .ch { animation: wave 4.2s calc(0.9s + var(--i) * 75ms) infinite; }
+      & .ch::after { opacity: 0; transition: opacity 0s 0.6s; }
+      & :is(.disc, .flood) { animation: bob 4.2s 1.42s infinite; }
+      &::after { animation: shine 4.2s 0.95s infinite; }
+    }
+  }
+  @keyframes wave {
+    0%, 15%, 100% { transform: none; animation-timing-function: ease-out; }
+    5% { transform: translateY(-7px); animation-timing-function: ease-in-out; }
+    10% { transform: translateY(2.5px); animation-timing-function: ease-in-out; }
+  }
+  @keyframes bob {
+    0%, 16%, 100% { transform: none; }
+    5% { transform: translateY(-4px) scale(1.04); }
+    10.5% { transform: translateY(1.5px); }
+  }
+  @keyframes shine {
+    0% { transform: translateX(-90px) skewX(-20deg); animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1); }
+    24%, 100% { transform: translateX(260px) skewX(-20deg); }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .portal, .portal * { transition: none; }

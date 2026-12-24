@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import ProjectLayout from '../layouts/ProjectLayout.astro';
 import DifficultyLoop from '../components/DifficultyLoop.astro';
+import Viewer from '../components/Viewer.astro';
+import Zoom from '../components/Zoom.astro';
 import play from '../assets/play_wide.jpg';
 import fig19 from '../assets/fig19.jpg';
 import fig25 from '../assets/fig25.jpg';
@@ -23,11 +25,11 @@ import fig25 from '../assets/fig25.jpg';
         <div class="count reveal"><strong>15</strong><p>players first, to learn whether game data can predict flow.</p></div>
         <div class="count reveal" style="--i:2"><strong>19</strong><p>new players then compared adaptive with fixed easy and hard.</p></div>
         <figure>
-          <div class="wipe-host" data-in><Image src={fig19} alt="Line chart of the agent's choices over training. Harder rises to about 90 percent while easier and same fall towards zero." widths={[560, 1000]} sizes="(max-width: 700px) 100vw, 560px" /></div>
+          <div class="wipe-host" data-in><Image src={fig19} alt="Line chart of the agent's choices over training. Harder rises to about 90 percent while easier and same fall towards zero." widths={[560, 1000]} sizes="(max-width: 700px) 100vw, 560px" /><Zoom src={fig19.src} label="What the agent chose as it trained" /></div>
           <figcaption class="note">What the agent chose as it trained. It learned to favour &ldquo;harder&rdquo;.</figcaption>
         </figure>
         <figure>
-          <div class="wipe-host" data-in><Image src={fig25} alt="Box plot of flow scores for easy, hard and adaptive mode. Adaptive is the highest and most even." widths={[560, 1000]} sizes="(max-width: 700px) 100vw, 420px" /></div>
+          <div class="wipe-host" data-in><Image src={fig25} alt="Box plot of flow scores for easy, hard and adaptive mode. Adaptive is the highest and most even." widths={[560, 1000]} sizes="(max-width: 700px) 100vw, 420px" /><Zoom src={fig25.src} label="Flow score per mode" /></div>
           <figcaption class="note">Flow score per mode. DDA is the adaptive one.</figcaption>
         </figure>
       </div>
@@ -47,6 +49,7 @@ import fig25 from '../assets/fig25.jpg';
       <p><a class="link blue" href="/games/steroid-zombies">See the game side: Steroid Zombies</a></p>
     </div>
   </section>
+  <Viewer />
 </ProjectLayout>
 
 <style>
@@ -66,6 +69,7 @@ import fig25 from '../assets/fig25.jpg';
   .count strong { color: var(--cobalt); font-weight: 750; letter-spacing: -0.05em; line-height: 1; font-size: clamp(84px, 7vw, 112px); min-width: 1.15em; }
   .count p { max-width: 15em; }
   figure :global(img) { width: 100%; height: 300px; object-fit: contain; object-position: 0 50%; }
+  .wipe-host { position: relative; }
   figcaption { margin-top: 14px; }
   .learned { display: grid; gap: 34px; align-content: start; }
   .foot { display: grid; gap: 12px 60px; margin-top: clamp(44px, 4vw, 64px); }

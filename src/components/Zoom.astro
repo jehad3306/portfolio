@@ -1,0 +1,17 @@
+---
+// Lies over a picture and opens it full size in Viewer.astro. With `src` it is
+// a link to the picture, otherwise a button for the rebuilt screen beside it.
+const { src, label, alt = label } = Astro.props;
+const Tag = src ? 'a' : 'button';
+---
+<Tag class="zoom" href={src} type={src ? undefined : 'button'} data-zoom={alt} data-astro-reload aria-label={`Enlarge: ${label}`}>
+  <span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6" /></svg></span>
+</Tag>
+
+<style>
+  .zoom { position: absolute; inset: 0; z-index: 2; width: 100%; cursor: zoom-in; border-radius: inherit; }
+  :global(html:not(.js)) button.zoom { display: none; }
+  .plus { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #0d0d0f; color: #fff; transition: scale 0.45s var(--ease), background 0.2s ease; }
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .zoom:is(:hover, :focus-visible) .plus { scale: 1.16; background: var(--cobalt, #1f3fd6); }
+</style>

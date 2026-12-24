@@ -10,7 +10,7 @@ const { word, heading, role, year, current } = Astro.props;
 <section class:list={['hero', current]}>
   <h1 class="vh">{heading}</h1>
   <svg class="word fill" aria-hidden="true"><text x="50%" y="100%">{word}</text></svg>
-  <Image class="cutout" src={portrait} widths={[420, 640]} sizes="(max-width: 600px) 98vw, 640px" alt="Portrait of Jehad Babawat" loading="eager" fetchpriority="high" />
+  <Image class="cutout" src={portrait} widths={[420, 640]} quality={90} sizes="(max-width: 600px) 98vw, 640px" alt="Portrait of Jehad Babawat" loading="eager" fetchpriority="high" />
   <svg class="word line" aria-hidden="true"><text x="50%" y="100%">{word}</text></svg>
   <span class="corner tl">{role}</span>
   <div class="corner tr"><SwitchButton current={current} /></div>
@@ -68,8 +68,8 @@ const { word, heading, role, year, current } = Astro.props;
   .bl { bottom: 34px; left: var(--edge); }
   .br { bottom: 34px; right: var(--edge); }
   /* On a computer the hero always fills the screen, however tall it is. The
-     photo stops at its real size. */
-  @media (min-width: 901px) { .hero { --h: max(540px, 100svh); } }
+     photo grows with it, up to one and a half times its real size. */
+  @media (min-width: 901px) { .hero { --h: max(540px, 100svh); --pw: min(960px, calc(var(--h) * 0.711)); } }
   /* Up to tablet size the sleeves reach both corners: no room for these. */
   @media (max-width: 900px) { .bl, .br { display: none; } }
   /* On narrow screens the jacket would hide the whole word, so it moves up to

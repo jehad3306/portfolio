@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import ProjectLayout from '../layouts/ProjectLayout.astro';
 import countdown from '../assets/n_countdown.jpg';
+import hands from '../assets/n_hands.png';
 import list from '../assets/n_prayer-list.jpg';
 import week from '../assets/n_timetable.jpg';
 ---
@@ -36,7 +37,7 @@ import week from '../assets/n_timetable.jpg';
       </div>
       <p class="part rule rulefit" data-in>The same rule fits any system that gives answers, AI included.</p>
     </div>
-    <div class="hands"><Image src={countdown} alt="" widths={[760]} loading="lazy" /></div>
+    <div class="hands"><Image src={hands} alt="Drawing of two open hands, from the app" widths={[520]} quality={92} loading="lazy" /></div>
   </section>
 </ProjectLayout>
 
@@ -52,7 +53,7 @@ import week from '../assets/n_timetable.jpg';
   /* Phones: swipe between the screens. */
   .phones { display: flex; gap: 14px; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--edge); }
   .phones :global(.ph) { object-fit: cover; width: 62vw; max-width: 300px; flex: none; scroll-snap-align: start; border-width: 5px; border-radius: 28px; }
-  .quiet { display: grid; background: #f3efe6; }
+  .quiet { display: grid; background: #f3eee8; }
   .words { padding: clamp(56px, 4vw, 64px) var(--edge); max-width: calc(900px + var(--edge) * 2); }
   .words h2 { font-size: clamp(44px, 5.3vw, 92px); }
   .words p { font-size: 19px; }
@@ -61,8 +62,8 @@ import week from '../assets/n_timetable.jpg';
   .ways { display: grid; gap: 28px 60px; margin: 48px 0; }
   .ways h3 { font-size: 24px; margin-bottom: 6px; }
   .words .rulefit { color: var(--ink); font-size: 21px; --rule: #d0c4af; }
-  .hands { overflow: hidden; height: 110vw; }
-  .hands :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .hands { display: grid; place-items: center; padding: 0 var(--edge) clamp(56px, 8vw, 96px); }
+  .hands :global(img) { width: min(76vw, 420px); }
   @media (min-width: 640px) { .ways { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 960px) {
     .grid { grid-template-columns: minmax(360px, 34%) 1fr; }
@@ -71,9 +72,10 @@ import week from '../assets/n_timetable.jpg';
     .phones :global(.mid) { width: 38.4%; left: 27.3%; top: 0; }
     .phones :global(.left) { width: 32.8%; left: 0; top: 16%; }
     .phones :global(.right) { width: 34.9%; left: 65.1%; top: 8.4%; }
-    .quiet { grid-template-columns: 1fr 38%; min-height: min(56vw, 900px); }
-    .hands { position: relative; height: auto; }
-    .hands :global(img) { position: absolute; inset: 0; }
+    .quiet { grid-template-columns: 1fr 42%; align-items: center; padding: clamp(24px, 3vw, 56px) max(var(--edge), calc((100% - 1472px) / 2)); }
+    .words { padding-inline: 0; }
+    .hands { padding: 32px 0; }
+    .hands :global(img) { width: min(100%, 600px); }
   }
   /* The two outer phones slide out from behind the first. */
   @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {

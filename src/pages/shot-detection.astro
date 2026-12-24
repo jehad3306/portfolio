@@ -18,7 +18,7 @@ const B = 98; // half a box
   <section class="split">
     <div class="pic">
       <div class="crop"><div class="photo" data-cover data-in>
-        <Image src={target} alt="A round shooting target with ten coloured markers, each one boxed with its coordinates" widths={[700, 1400]} sizes="(max-width: 960px) 172vw, 56vw" loading="eager" fetchpriority="high" />
+        <Image src={target} alt="A round shooting target with ten coloured markers, each one boxed with its coordinates" widths={[700, 1400]} sizes="(max-width: 960px) 172vw, 50vw" loading="eager" fetchpriority="high" />
         <svg viewBox="0 0 4200 4200" aria-hidden="true">
           {shots.map(([x, y], i) => {
             const below = x > 2900;
@@ -46,7 +46,7 @@ const B = 98; // half a box
 
 <style>
   .split { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .pic { background: #e6e0d7; padding-top: 78px; }
+  .pic { background: #e7e0d6; padding-top: 78px; }
   .crop { overflow: hidden; width: 100%; }
   /* On a phone the photo is cropped to the black, so the numbers stay legible. */
   .photo { position: relative; width: 160vw; margin: -30vw 0 -30vw -30vw; }
@@ -60,11 +60,14 @@ const B = 98; // half a box
   ol { list-style: none; display: grid; gap: 22px; margin: 38px 0; }
   li .h3 { margin-bottom: 2px !important; }
   @media (min-width: 960px) {
-    .split { grid-template-columns: 56.25% 1fr; min-height: min(56.25vw, 1080px); }
-    .pic { padding: 0; display: grid; place-items: center; }
-    .photo { width: 100%; margin: 0; }
+    .split { grid-template-columns: 56.25% 1fr; min-height: max(660px, 100svh); }
+    .pic { padding: 72px 0 32px; display: grid; place-items: start center; }
+    /* Stays in view beside the text when that is taller than the screen. */
+    .crop { position: sticky; top: 72px; display: grid; place-items: center; height: max(560px, calc(100svh - 104px)); }
+    /* The whole target, always inside the screen. */
+    .photo { width: min(94%, max(560px, calc(100svh - 120px)), 1100px); margin: 0 auto; }
     .panel { align-self: center; max-width: 720px; padding-top: 104px; }
-    text { font-size: 66px; }
+    text { font-size: 80px; }
   }
   /* The detector at work: one shot found after another. */
   @media (prefers-reduced-motion: no-preference) {

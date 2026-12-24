@@ -13,9 +13,9 @@ const { current = 'software', back = '/', backLabel = 'All work', dark = false, 
   .topbar { position: absolute; inset: 20px 0 auto 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(clamp(20px, 4vw, 64px) - 6px) 0 clamp(20px, 4vw, 64px); }
   .dark { color: #fff; --focus: #fff; }
   .back { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 600; font-size: clamp(17px, 1.4vw, 22px); }
-  /* Over a bright picture the links sit on flat dark tabs. */
+  /* Over a bright picture the back link sits on a flat dark tab. */
   @media (min-width: 761px) {
-    .tabs .back, .tabs :global([data-portal]) { background: #0d0d0f; }
+    .tabs .back { background: #0d0d0f; }
     .tabs .back { min-height: 56px; border-radius: 28px; padding-inline: 22px; margin-left: -22px; }
   }
   .arr { transition: translate 0.45s var(--ease); }
