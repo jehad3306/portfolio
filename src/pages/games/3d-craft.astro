@@ -10,6 +10,16 @@ import k1 from '../../assets/games/k1.jpg';
 import k3 from '../../assets/games/k3.jpg';
 import k4 from '../../assets/games/k4.jpg';
 import k5 from '../../assets/games/k5.jpg';
+import finalWalk from '../../assets/games/walk/final.mp4';
+import finalStill from '../../assets/games/walk/final.webp';
+import blocking from '../../assets/games/walk/blocking.mp4';
+import blockingStill from '../../assets/games/walk/blocking.webp';
+import refined from '../../assets/games/walk/refined.mp4';
+import refinedStill from '../../assets/games/walk/refined.webp';
+const steps = [
+  { src: blocking, still: blockingStill.src, label: 'The walk in stiff key poses', text: 'Blocking: only the key poses, no smoothing' },
+  { src: refined, still: refinedStill.src, label: 'The same walk, now moving smoothly', text: 'Refining: smooth curves, weight and clean arcs' },
+];
 const stages = [
   { src: k0, text: 'Shaped against blueprints', alt: 'Simple chest shape between blueprint drawings' },
   { src: k1, text: 'Low poly: what the game draws', alt: 'Chest as a light wireframe model' },
@@ -18,13 +28,13 @@ const stages = [
   { src: k5, text: 'Textured in Substance Painter', alt: 'The chest with wood and metal textures' },
 ];
 ---
-<GameProjectLayout slug="3d-craft" title="3D craft" description="A magic cellar and a game-ready treasure chest. Modelled, sculpted, textured and lit by Jehad Babawat.">
+<GameProjectLayout slug="3d-craft" title="3D craft" description="A magic cellar, a game-ready treasure chest and a furious walk. Modelled, sculpted, textured, lit and animated by Jehad Babawat.">
   <section class="cellar">
     <div class="view" data-cover><Image src={cellar} alt="Cutaway of a dark forge. A glowing orange stone stands on the workbench, with weapons, barrels and shelves of coloured potions around it." widths={[700, 1100, 1500]} sizes="(max-width: 1000px) 100vw, 58vw" loading="eager" fetchpriority="high" /></div>
     <div class="words">
       <div class="open">
         <h1 class="big accent">3D craft</h1>
-        <p class="lede">Modelled, sculpted, textured and lit by me this autumn.</p>
+        <p class="lede">Modelled, sculpted, textured, lit and animated by me in autumn 2026.</p>
       </div>
       <h2 class="h-l accent head" data-in><span>The magic cellar</span></h2>
       <p class="reveal">A forge where weapons are made from a glowing stone. One rule for the light: <b>a warm core in a cold, dark room</b>, so your eye lands on the molten stone first.</p>
@@ -52,7 +62,56 @@ const stages = [
     </ol>
     <p class="note">Maya, ZBrush, Substance Painter and Stager</p>
   </section>
+
+  <section class="walk" data-walk>
+    <div class="told">
+      <h2 class="h-l accent head" data-in><span>Angry,<br />without a face</span></h2>
+      <p class="reveal">My first animation: a furious walk that loops. The body has to carry all of it, with <b>a deep lean, a low head and raised fists</b>.</p>
+      <p class="reveal">I filmed myself from the front and the side and built seven key poses from it. My first try was too smooth and hid the weak poses, so I scrapped it and started over.</p>
+      <div class="details">
+        {steps.map((s, i) => (
+          <figure class="reveal" style={`--i:${i * 2}`}><video src={s.src} poster={s.still} width="600" height="440" aria-label={s.label} muted loop playsinline controls preload="none"></video><figcaption class="note">{s.text}</figcaption></figure>
+        ))}
+      </div>
+      <p class="note">Maya, Arnold, After Effects. The body is a ready-made rig, the movement is mine.</p>
+    </div>
+    <div class="final">
+      <video src={finalWalk} poster={finalStill.src} width="800" height="900" aria-label="The finished walk: a white figure with a glowing red head charges forward on a round platform, steam rising from its head" muted loop playsinline controls preload="none"></video>
+      <button class="pause" type="button" aria-label="Pause the animations" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="stop" d="M8 5v14M16 5v14" /><path class="go" d="M8 5l11 7-11 7z" /></svg></button>
+    </div>
+  </section>
 </GameProjectLayout>
+
+<script>
+  // The loops only run while they are on screen, and one button stops them all.
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-walk]');
+    if (!root) return;
+    const button = root.querySelector<HTMLButtonElement>('.pause')!;
+    const films = [...root.querySelectorAll('video')];
+    const seen = new Set<HTMLVideoElement>();
+    let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sync = () => {
+      for (const f of films) {
+        if (!on || !seen.has(f)) { f.pause(); continue; }
+        // After a view transition a video has no source until it is loaded again.
+        if (!f.currentSrc) f.load();
+        f.play().catch(() => {});
+      }
+      button.classList.toggle('off', !on);
+      button.setAttribute('aria-label', on ? 'Pause the animations' : 'Play the animations');
+    };
+    for (const f of films) { f.controls = false; f.muted = true; }
+    button.hidden = false;
+    button.onclick = () => { on = !on; sync(); };
+    const io = new IntersectionObserver((list) => {
+      for (const e of list) e.isIntersecting ? seen.add(e.target as HTMLVideoElement) : seen.delete(e.target as HTMLVideoElement);
+      sync();
+    }, { threshold: 0.15 });
+    films.forEach((f) => io.observe(f));
+    document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+  });
+</script>
 
 <style>
   .cellar { background: #000; }
@@ -85,6 +144,24 @@ const stages = [
   .chest .note { margin-top: 32px; }
   @media (min-width: 761px) { .chest .stages { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; margin-inline: auto; padding-inline: 0; } }
   @media (min-width: 1001px) { .lead { display: grid; grid-template-columns: 42% 1fr; } .lead > div { position: relative; z-index: 1; } .lead :global(.hero-chest) { scale: 1.12; transform-origin: 60% 50%; } }
+
+  .walk { background: #000; padding: clamp(56px, 7vw, 120px) var(--edge) 0; }
+  .told p { max-width: 28em; margin-top: 24px; font-size: clamp(18px, 1.25vw, 21px); }
+  .told .note { font-size: 17px; }
+  .told video { width: 100%; height: auto; }
+  .final { position: relative; margin-top: 40px; }
+  .final video { width: 100%; height: auto; max-height: 100svh; object-fit: contain; mask-image: linear-gradient(#000 88%, transparent); }
+  .pause { position: absolute; right: 0; bottom: 40px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #e7e0cc; color: #0d0d0f; cursor: pointer; }
+  .pause[hidden] { display: none; }
+  .pause svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .pause .go, .pause.off .stop { display: none; }
+  .pause.off .go { display: block; fill: currentColor; }
+  @media (min-width: 1001px) {
+    .walk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
+    .walk > * { width: 100%; max-width: 880px; }
+    .told { align-self: center; order: 2; padding-bottom: clamp(56px, 7vw, 120px); }
+    .final { position: sticky; bottom: 0; justify-self: end; margin-top: 0; }
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     /* The five stages appear in the order they were made. */

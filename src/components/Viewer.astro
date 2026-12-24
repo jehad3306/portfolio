@@ -35,6 +35,8 @@ import SwitchButton from './SwitchButton.astro';
     const phone = innerWidth <= 760;
     const side = Math.min(64, Math.max(16, innerWidth * 0.04)) * 2;
     const k = Math.min((innerWidth - side) / w, (innerHeight - 124) / h, most);
+    // A tall phone screenshot is already readable at the width of the screen.
+    if (phone && h > w) return (innerWidth - side) / w;
     return phone ? Math.max(k, 860 / w) : k;
   };
   const size = (dialog: HTMLDialogElement) => {

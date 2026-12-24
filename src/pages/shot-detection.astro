@@ -3,6 +3,10 @@
 // coordinate space of the photo it was run on.
 import { Image } from 'astro:assets';
 import ProjectLayout from '../layouts/ProjectLayout.astro';
+import MarkerSteps from '../components/MarkerSteps.astro';
+import Viewer from '../components/Viewer.astro';
+import Zoom from '../components/Zoom.astro';
+import testTarget from '../assets/target_test.jpg';
 import target from '../assets/target.jpg';
 import result from '../assets/shot-detection-result.json';
 const shots = [...result.blue, ...result.red];
@@ -13,6 +17,18 @@ const steps = [
   ['Mark the centre', 'Return one exact point per shot.'],
 ];
 const B = 98; // half a box
+
+// Two markers on the same rows, as pixels. The old version cut a group every
+// time the next pixel was far away, so each row became groups of its own.
+const disc = [[2, 4], [1, 6], [0, 8], [0, 8], [0, 8], [0, 8], [1, 6], [2, 4]];
+const shades = ['#e0342b', '#1f3fd6', '#d98a00', '#13805a'];
+// The marker of 20 pixels from the thesis: rows of 4, 6, 6 and 4.
+const rows = [[1, 4], [0, 6], [0, 6], [1, 4]];
+const twenty = rows.flatMap(([x, n], y) => Array.from({ length: n }, (_, i) => [x + i, y])).map(([x, y], i) => ({ x, y, n: i + 1 }));
+const times = [
+  { size: '108 megapixels', before: 161, after: 14 },
+  { size: '9 megapixels', before: 15, after: 2 },
+];
 ---
 <ProjectLayout slug="shot-detection" title="Shot detection" description="Bachelor project: an algorithm in Python, OpenCV and NumPy that finds every shot in a phone photo of a target.">
   <section class="split">
@@ -39,9 +55,101 @@ const B = 98; // half a box
       <ol>
         {steps.map(([h, p], i) => <li class="reveal" style={`--i:${i * 2}`}><h2 class="h3">{h}</h2><p>{p}</p></li>)}
       </ol>
-      <p class="note">The picture shows my original code run today on a test target drawn for this page. It found 10 of 10, each within 3 pixels of the true centre.</p>
+      <p class="note">The picture shows my original code, run in December 2026 on a test target drawn for this page. It found 10 of 10, each within 3 pixels of the true centre.</p>
     </div>
   </section>
+
+  <section class="sec close">
+    <div class="intro">
+      <h2 class="t-l">One marker, up close</h2>
+      <p class="lede reveal">The photo has millions of pixels. The answer has to be one of them.</p>
+    </div>
+    <MarkerSteps />
+    <p class="note">A marker from one of our test photos. The steps are replayed for this page with the red range from my code.</p>
+  </section>
+
+  <section class="sec wrong">
+    <h2 class="t-l">What the first version got wrong</h2>
+    <div class="two">
+      <article class="reveal">
+        <svg class="rows" viewBox="0 0 400 190" role="img" aria-label="Two markers side by side. Above, each row of pixels has its own colour, so each marker is split into many groups. Below, each marker is one group in one colour.">
+          {[0, 1].map((v) => <g transform={`translate(0 ${v * 104})`}>
+            <text x="0" y="46">{v ? 'After' : 'Before'}</text>
+            {[110, 310].map((ox, k) => disc.map(([x, n], y) => <rect x={ox + x * 10} y={y * 10} width={n * 10 - 1} height="9" fill={v ? shades[k] : shades[(y * 2 + k) % 4]} />))}
+            {!v && <path d="M196 35h104" />}
+            {v === 1 && [110, 310].map((ox) => <rect class="ring" x={ox - 3} y="-3" width="85" height="85" />)}
+          </g>)}
+        </svg>
+        <h3>It mixed up markers on the same row</h3>
+        <p>The code reads a photo row by row, and I compared each pixel with the next one. With two markers side by side, every row jumped between them, and one marker was split into many groups.</p>
+        <p>So I stopped comparing neighbours. Now each pixel is compared with the first pixel found in each marker.</p>
+      </article>
+      <article class="reveal" style="--i:2">
+        <svg class="grid" viewBox="0 0 400 190" role="img" aria-label="A marker of twenty numbered pixels. The two middle numbers, 10 and 11, sit on opposite edges. The centre of the box around them is in the middle.">
+          <g transform="translate(77 13)">
+            {twenty.map((p) => <g><rect class={p.n === 10 || p.n === 11 ? 'median' : ''} x={p.x * 41} y={p.y * 41} width="39" height="39" /><text x={p.x * 41 + 19.5} y={p.y * 41 + 26}>{p.n}</text></g>)}
+            <rect class="ring" x="-4" y="-4" width="252" height="170" />
+            <circle cx="122" cy="81" r="9" />
+          </g>
+        </svg>
+        <h3>The middle number was not the middle</h3>
+        <p>First I took the median, the middle pixel in the list. In a marker of 20 pixels that is number 10 or 11, and they sit on opposite edges.</p>
+        <p>A box around the group fixed it. In our tests with two Samsung phones, from 1 to 2 metres, the point landed one to two pixels from the centre.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec fast">
+    <div class="fastgrid">
+      <div class="say">
+        <h2 class="t-l">From 161 seconds to 14</h2>
+        <p class="lede reveal">Reading every pixel is accurate, but slow. Most of a photo is wall, so I made the code find the target first and skip the rest.</p>
+        <div class="bars" data-in>
+          {times.map((t) => <div class="bar">
+            <h3>{t.size}</h3>
+            <p><span class="fill old" style={`--w:${t.before / 161}`}></span><span>{t.before} s, whole photo</span></p>
+            <p><span class="fill new" style={`--w:${t.after / 161}`}></span><span>{t.after} s, target only</span></p>
+          </div>)}
+        </div>
+      </div>
+      <figure data-in class="area">
+        <svg viewBox="0 0 900 1200" role="img" aria-label="A tall photo drawn to scale. The part around the target that has to be read is a small square in it.">
+          <rect class="photo-bg" width="900" height="1200" />
+          <circle class="black" cx="450" cy="560" r="73" />
+          <path class="walk" pathLength="1" d="M450 560H553M450 560H347M450 560V457M450 560V663" />
+          <rect class="keep" x="347.4" y="457.4" width="205.2" height="205.2" />
+          <circle class="start" cx="450" cy="560" r="9" />
+        </svg>
+        <figcaption>A 108 megapixel photo from 2.45 metres, drawn to scale. The square is all that has to be read: about 4 megapixels.</figcaption>
+      </figure>
+    </div>
+    <ol class="how">
+      <li class="reveal"><h3>Start in the middle</h3><p>People are asked to aim at the target, so the search starts in the middle of the photo.</p></li>
+      <li class="reveal" style="--i:1"><h3>Expect a bad aim</h3><p>We let three people take the photo, and the middle missed the black circle. So the code looks nearby for black and works out the circle&rsquo;s real centre.</p></li>
+      <li class="reveal" style="--i:2"><h3>Walk out to white</h3><p>From there it goes out in four directions until black turns white, then one jump more, so the outer markers are inside too.</p></li>
+    </ol>
+  </section>
+
+  <section class="sec test">
+    <div class="testgrid">
+      <figure>
+        <div class="shot" data-in>
+          <Image src={testTarget} alt="The test target: a black circle on a white board with red markers in a regular pattern, and four more on the axes outside it" widths={[700, 1200, 2000]} sizes="(max-width: 960px) 100vw, 50vw" loading="lazy" />
+          <svg viewBox="0 0 3024 3024" aria-hidden="true"><rect x="1090" y="1100" width="880" height="860" /></svg>
+          <Zoom src={testTarget.src} label="The test target with its markers" />
+        </div>
+        <figcaption class="note">The test target. Yellow: the area where the result was usually within the limit.</figcaption>
+      </figure>
+      <div class="facts">
+        <h2 class="t-l">Checked by hand</h2>
+        <p class="lede">We measured every marker on the target with a caliper and a plumb line, then compared with what the software said. The limit was 2 mm.</p>
+        <div class="reveal"><h3>Where it held</h3><p>Out to about 57 mm from the middle, the result was usually within 2 mm. We tested different phones and resolutions.</p></div>
+        <div class="reveal" style="--i:1"><h3>Where it did not</h3><p>Further out the error could grow past 2 mm. The camera is not equally far from every point on the target, and we did not get as far as a model for that. Distance, uneven light and a phone tilted more than 5 degrees also hurt the result.</p></div>
+      </div>
+    </div>
+    <p class="part rule foot" data-in><b>My part:</b> the detection algorithm, from matching the colour to finding the centre and making it fast. The thesis was a group project by six students.</p>
+  </section>
+  <Viewer />
 </ProjectLayout>
 
 <style>
@@ -51,13 +159,13 @@ const B = 98; // half a box
   /* On a phone the photo is cropped to the black, so the numbers stay legible. */
   .photo { position: relative; width: 160vw; margin: -30vw 0 -30vw -30vw; }
   .photo :global(img) { width: 100%; }
-  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  rect { fill: none; stroke: #ffd84a; stroke-width: 13; }
-  path { stroke: #fff; stroke-width: 11; }
-  text { font-family: var(--font-body); font-weight: 600; font-size: 72px; fill: #fff; }
+  .photo > svg, .shot > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .photo rect, .shot rect { fill: none; stroke: #ffd84a; stroke-width: 13; }
+  .photo path { stroke: #fff; stroke-width: 11; }
+  .photo text { font-family: var(--font-body); font-weight: 600; font-size: 72px; fill: #fff; }
   .panel { padding: clamp(44px, 6vw, 110px) var(--edge); }
   .panel .lede { margin-top: 28px; }
-  ol { list-style: none; display: grid; gap: 22px; margin: 38px 0; }
+  .panel ol { list-style: none; display: grid; gap: 22px; margin: 38px 0; }
   li .h3 { margin-bottom: 2px !important; }
   @media (min-width: 960px) {
     .split { grid-template-columns: 56.25% 1fr; min-height: max(660px, 100svh); }
@@ -67,12 +175,73 @@ const B = 98; // half a box
     /* The whole target, always inside the screen. */
     .photo { width: min(94%, max(560px, calc(100svh - 120px)), 1100px); margin: 0 auto; }
     .panel { align-self: center; max-width: 720px; padding-top: 104px; }
-    text { font-size: 80px; }
+    .photo text { font-size: 80px; }
+  }
+  .t-l { text-wrap: balance; }
+  .close { background: var(--cream); --note: #5b554a; }
+  .intro { display: grid; gap: 20px 48px; margin-bottom: clamp(32px, 4vw, 60px); }
+  .close > .note { margin-top: 36px; }
+  .two { display: grid; gap: 56px clamp(32px, 6vw, 110px); margin-top: clamp(32px, 4vw, 60px); }
+  .two svg { position: static; height: auto; margin-bottom: 28px; }
+  .two p + p { margin-top: 14px; }
+  .two text { font-size: 17px; fill: var(--ink); }
+  .rows path { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 5; }
+  .two rect, .fast rect { stroke: none; }
+  .two .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .grid g rect:not(.ring) { fill: #e0d8c4; }
+  .grid g rect.median { fill: #f0a49e; }
+  .grid text { text-anchor: middle; }
+  .grid circle { fill: var(--cobalt); }
+
+  .fast { background: var(--dark); --muted: #cfc7b3; --note: #cfc7b3; }
+  .fast :is(h2, h3) { color: #fff; }
+  .fastgrid { display: grid; gap: 48px clamp(40px, 7vw, 130px); }
+  .say .lede { margin-top: 28px; max-width: 34em; }
+  .bars { display: grid; gap: 32px; margin-top: 44px; }
+  .bar p { display: grid; gap: 4px; margin-top: 10px; color: #fff; }
+  .fill { display: block; height: 26px; width: calc(var(--w) * 100%); transform-origin: left; }
+  .old { background: #6d6657; }
+  .new { background: #ffd84a; }
+  .area { max-width: 460px; }
+  .area svg { position: static; height: auto; }
+  .photo-bg { fill: #6d6657; }
+  .black { fill: #0d0d0f; }
+  .fast .keep { fill: #e7e0cc; fill-opacity: 0.35; stroke: #ffd84a; stroke-width: 8; }
+  .walk { stroke: #fff; stroke-width: 5; }
+  .start { fill: #ffd84a; }
+  figcaption { font-size: 17px; line-height: 1.45; margin-top: 14px; color: var(--note, #6b6457); }
+  .how { list-style: none; display: grid; gap: 28px clamp(28px, 4vw, 64px); margin: clamp(44px, 5vw, 76px) auto 0; }
+
+  .testgrid { display: grid; gap: 40px clamp(36px, 5vw, 90px); }
+  .shot { position: relative; }
+  .shot :global(img) { width: 100%; }
+  .shot > svg { pointer-events: none; }
+  .shot rect { stroke-width: 14; }
+  .shot :global(.zoom svg) { position: static; width: 22px; height: 22px; }
+  .facts { display: grid; gap: 26px; align-content: center; }
+  .foot { margin-top: clamp(44px, 5vw, 72px); }
+  @media (min-width: 860px) {
+    .two { grid-template-columns: 1fr 1fr; }
+    .how { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 960px) {
+    .intro { grid-template-columns: 1fr minmax(0, 22em); align-items: end; }
+    .fastgrid { grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); align-items: center; }
+    .testgrid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .fill { scale: 0 1; transition: scale 1.4s 0.2s linear; }
+    :global(.js) .fill.new { transition-duration: 0.3s; }
+    :global(.js) .bars.in .fill { scale: 1; }
+    :global(.js) .walk { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s 0.4s ease-out; }
+    :global(.js) .area.in .walk { stroke-dashoffset: 0; }
+    :global(.js) .keep { opacity: 0; transition: opacity 0.4s 1.3s ease; }
+    :global(.js) .area.in .keep { opacity: 1; }
   }
   /* The detector at work: one shot found after another. */
   @media (prefers-reduced-motion: no-preference) {
-    g { transform-box: fill-box; transform-origin: 0 50%; }
-    :global(.js) g { opacity: 0; scale: 1.35; transition: opacity 0.2s ease, scale 0.5s var(--ease); transition-delay: calc(0.5s + var(--i) * 0.22s); }
+    .photo g { transform-box: fill-box; transform-origin: 0 50%; }
+    :global(.js) .photo g { opacity: 0; scale: 1.35; transition: opacity 0.2s ease, scale 0.5s var(--ease); transition-delay: calc(0.5s + var(--i) * 0.22s); }
     :global(.js) .photo.in g { opacity: 1; scale: 1; }
   }
 </style>

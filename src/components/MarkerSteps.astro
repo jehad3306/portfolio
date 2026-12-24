@@ -1,0 +1,68 @@
+---
+// One real marker from the test photo, taken through the four steps. The green
+// pixels, the search box and the centre are worked out from that photo with the
+// colour range in the thesis code (src/assets/marker-steps.json).
+import marker from '../assets/marker.png';
+import m from '../assets/marker-steps.json';
+const [fx, fy] = m.first, [x, y, w, h] = m.box, [cx, cy] = m.centre, r = m.reach;
+const near = `${cx - 46} ${cy - 46} 92 92`;
+const steps = [
+  ['Read the photo', 'Up close, a marker is a rough disc of single pixels, no two quite the same red.', 'A red marker enlarged until its pixels show'],
+  ['Match the colour', `Every pixel inside the red range is kept. Here that is ${m.pixels.toLocaleString('en-US')} of them.`, 'The same marker with the matching pixels in green'],
+  ['Search around the first', 'The first pixel found sets the reach: the distance down to the bottom of the marker, plus a little extra.', 'A yellow search box drawn around the first pixel found'],
+  ['Box it, halve it', 'A box around the group, half its width and half its height. That is the centre.', 'A box tight around the marker with a cross at its centre'],
+];
+---
+<ol class="steps">
+  {steps.map(([title, text, alt], i) => (
+    <li>
+      <svg class={`s${i}`} viewBox={i === 2 ? '0 0 180 180' : near} role="img" aria-label={alt} data-in>
+        <image href={marker.src} width="180" height="180" />
+        {i > 0 && <path class="hit" d={m.path} />}
+        {i === 2 && <Fragment>
+          <path class="reach" pathLength="1" d={`M${fx} ${fy}V${m.end}`} />
+          <rect class="area" x={fx - r} y={fy - r} width={r * 2} height={r * 2} />
+          <circle class="dot" cx={fx} cy={fy} r="4" />
+        </Fragment>}
+        {i === 3 && <Fragment>
+          <rect class="tight" pathLength="1" x={x} y={y} width={w} height={h} />
+          <path class="mid" d={`M${cx - 9} ${cy}h18M${cx} ${cy - 9}v18`} />
+        </Fragment>}
+      </svg>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 16px; }
+  svg { width: 100%; aspect-ratio: 1; background: #0d0d0f; margin-bottom: 20px; }
+  image { image-rendering: pixelated; }
+  .hit { fill: #2fd45a; }
+  .area, .tight { fill: none; stroke: #ffd84a; }
+  .area { stroke-width: 2; }
+  .tight { stroke-width: 1.1; }
+  .reach { stroke: #0d0d0f; stroke-width: 2; }
+  .dot { fill: #ffd84a; }
+  .mid { stroke: #0d0d0f; stroke-width: 1.8; }
+  @media (max-width: 620px) {
+    .steps { grid-template-columns: 1fr; gap: 28px; }
+    li { display: grid; grid-template-columns: 42% 1fr; column-gap: 18px; align-content: start; grid-template-rows: auto 1fr; }
+    svg { grid-row: 1 / 3; margin: 0; }
+  }
+  @media (min-width: 1000px) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The scan runs top to bottom, the way the code reads the photo. */
+    :global(.js) .s1 .hit { clip-path: inset(0 0 100% 0); transition: clip-path 1.6s 0.4s linear; }
+    :global(.js) .s1.in .hit { clip-path: inset(0); }
+    :global(.js) .area { transform-box: fill-box; transform-origin: center; scale: 0; transition: scale 0.7s 1.1s var(--ease); }
+    :global(.js) .s2.in .area { scale: 1; }
+    :global(.js) .reach { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.6s 0.5s ease-out; }
+    :global(.js) .s2.in .reach { stroke-dashoffset: 0; }
+    :global(.js) .tight { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s 0.6s ease-out; }
+    :global(.js) .s3.in .tight { stroke-dashoffset: 0; }
+    :global(.js) .mid { opacity: 0; transition: opacity 0.3s 1.5s ease; }
+    :global(.js) .s3.in .mid { opacity: 1; }
+  }
+</style>

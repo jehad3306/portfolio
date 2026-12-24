@@ -1,10 +1,35 @@
 ---
 import { Image } from 'astro:assets';
 import ProjectLayout from '../layouts/ProjectLayout.astro';
-import countdown from '../assets/n_countdown.jpg';
+import AlarmDots from '../components/AlarmDots.astro';
+import SummerNight from '../components/SummerNight.astro';
+import Viewer from '../components/Viewer.astro';
+import Zoom from '../components/Zoom.astro';
 import hands from '../assets/n_hands.png';
-import list from '../assets/n_prayer-list.jpg';
-import week from '../assets/n_timetable.jpg';
+import countdown from '../assets/nidaa/01-countdown.png';
+import list from '../assets/nidaa/02-prayer-list.png';
+import week from '../assets/nidaa/03-timetable-week.png';
+import clocks from '../assets/nidaa/06-timetable-clock-change.png';
+import place from '../assets/nidaa/09-settings-location.png';
+import edited from '../assets/nidaa/12-imported-sheet-edited-time.png';
+import ranOut from '../assets/nidaa/14-timetable-ran-out.png';
+import dark from '../assets/nidaa/15-dark-countdown.png';
+import arabic from '../assets/nidaa/19-arabic-prayer-list.png';
+import july from '../assets/nidaa/timetable-july.png';
+
+const screens = [
+  { img: place, h: 'Any place', p: 'GPS, a city from the list, or coordinates. Saved only on the phone.', alt: 'The location page with Oslo chosen, and buttons for GPS, city and coordinates' },
+  { img: clocks, h: 'Any month', p: 'It tells you the night the clocks change, before it happens.', alt: 'The timetable for March 2027 with the line: clocks go forward an hour tonight' },
+  { img: arabic, h: 'Right to left', p: 'In Arabic the whole layout is mirrored, not only the text.', alt: 'The prayer list in Arabic, mirrored' },
+  { img: edited, h: 'Easy to correct', p: 'Tap a time in an imported timetable to change it, or to reset it.', alt: 'An imported timetable with one corrected time in gold' },
+];
+const story = [
+  { d: '23 June 2026', h: 'The first goal', p: 'One phone, Oslo only, times you can adjust, and a call to prayer you can switch on and off.' },
+  { d: '9 July 2026', h: 'Built, then removed', p: 'Card payments for donations worked in test mode. I took them out, so the app never handles money. Donations go straight to a volunteer organisation.' },
+  { d: 'By 5 September 2026', h: 'Live on Google Play', p: 'Before launch it ran a full day on a Samsung S21, every prayer with the app closed.' },
+  { d: '1 October 2026', h: 'Version 1.3', p: 'The timetable got its own page, for any week or month. In December 2026, 172 automated tests checked the app.' },
+  { d: 'December 2026', h: 'Quiet hours', p: 'Designed as the next feature, but not built at this point.' },
+];
 ---
 <ProjectLayout slug="nidaa" title="Nidaa" description="A prayer-times app for Android, live on Google Play. Works offline, keeps your location on the phone, and lets one person set the times for a whole group.">
   <section class="sec first app">
@@ -27,6 +52,31 @@ import week from '../assets/n_timetable.jpg';
     </div>
   </section>
 
+  <section class="sec ring">
+    <div class="ringgrid">
+      <div>
+        <h2 class="t-l">It has to ring on a locked phone</h2>
+        <p class="lede">The first version was a web app, and a web page can&rsquo;t reliably wake a closed app at an exact minute.</p>
+        <p>So before any more design there was one test: close the app, lock the phone, and see if the sound plays on time. When it did, the rest was built around it.</p>
+        <div class="dotbox"><AlarmDots /></div>
+        <p class="note">Every dot is an alarm: ten a day, for 30 days. Only the next ten are set on the phone. Each one sets the next when it rings.</p>
+      </div>
+      <Image class="phone" src={dark} alt="The countdown in dark mode" widths={[360, 700]} sizes="(max-width: 960px) 60vw, 340px" loading="lazy" />
+    </div>
+  </section>
+
+  <section class="sec summer">
+    <div class="top">
+      <h2 class="t-l">The night that never gets dark</h2>
+      <p class="lede">Prayer times are usually worked out from how far the sun is below the horizon. In Oslo in June it never gets low enough.</p>
+    </div>
+    <SummerNight />
+    <div class="after">
+      <p class="reveal"><b>What went wrong.</b> With the first rule, the last prayer of one day and the first of the next landed on the same minute.</p>
+      <p class="reveal" style="--i:2"><b>What fixed it.</b> A set number of minutes after sunset and before sunrise, chosen per month. It is a choice, not an official standard, so the sun methods are still in the settings.</p>
+    </div>
+  </section>
+
   <section class="quiet">
     <div class="words">
       <h2>When it doesn&rsquo;t know, it stays quiet.</h2>
@@ -39,6 +89,54 @@ import week from '../assets/n_timetable.jpg';
     </div>
     <div class="hands"><Image src={hands} alt="Drawing of two open hands, from the app" widths={[520]} quality={92} loading="lazy" /></div>
   </section>
+
+  <section class="sec broke">
+    <div class="brokegrid">
+      <Image class="phone" src={ranOut} alt="A dark red screen: No prayer times active. Import a prayer-times sheet to activate alarms." widths={[360, 700]} sizes="(max-width: 960px) 60vw, 340px" loading="lazy" />
+      <div>
+        <h2 class="t-l">Writing the rule was not enough</h2>
+        <p class="lede">The rule was in the spec from early on. Then a review in July 2026 found that the alarm code broke it: on days the timetable didn&rsquo;t cover, it still used calculated times.</p>
+        <p>I had it fixed, so only the days in the timetable can ring. When it runs out, the alarms stay silent and the countdown turns red. Automated tests check that it stays that way.</p>
+        <p class="open part rule" data-in><b>Not solved in version 1.3:</b> the prayer list and the timetable page show calculated times on those days, without saying so.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec world">
+    <div class="top">
+      <h2 class="t-l">From Oslo to anywhere</h2>
+      <p class="lede">Oslo was fixed in the code, both the place and the time zone. Changing only the place would show the right sun on the wrong clock, so the time zone came first.</p>
+    </div>
+    <p class="count reveal"><strong>35,157</strong> places in 210 countries and territories, all inside the app, so it works without internet.</p>
+    <ul class="screens">
+      {screens.map((x, i) => (
+        <li class="reveal" style={`--i:${i * 2}`}>
+          <div class="frame"><Image src={x.img} alt={x.alt} widths={[360, 700]} sizes="(max-width: 760px) 62vw, 25vw" loading="lazy" /><Zoom src={x.img.src} label={x.h} alt={x.alt} /></div>
+          <h3>{x.h}</h3>
+          <p>{x.p}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec road">
+    <h2 class="t-l">From one phone to Google Play</h2>
+    <div class="roadgrid">
+      <ol>
+        {story.map((x, i) => <li class="part rule" data-in style={`--i:${i}`}><span class="d">{x.d}</span><div><h3>{x.h}</h3><p>{x.p}</p></div></li>)}
+      </ol>
+      <div class="redo">
+        <div class="pair">
+          <figure class="reveal"><div class="cut"><Image src={july} alt="The timetable in July 2026: small numbers close together in one grey table" widths={[360, 700, 1080]} sizes="(max-width: 960px) 45vw, 24vw" loading="lazy" /></div><figcaption>July 2026</figcaption></figure>
+          <figure class="reveal" style="--i:3"><div class="cut"><Image src={week} alt="The timetable in version 1.3: one card per day, larger numbers and soft bands" widths={[360, 700, 1080]} sizes="(max-width: 960px) 45vw, 24vw" loading="lazy" /></div><figcaption>Version 1.3, October 2026</figcaption></figure>
+        </div>
+        <p>The timetable was hard to read, and so were the first drawings of the new one. I asked for a friendlier font and clearer columns, and got one card per day.</p>
+        <p><b>Its limits:</b> Android only, and some phones&rsquo; battery savers can stop alarms. The app warns about it and helps, but can&rsquo;t promise.</p>
+      </div>
+    </div>
+    <p class="note credit">The screens are the real app, version 1.3, with a made-up timetable where one is imported. City data from GeoNames (CC BY 4.0). The hands were made with Midjourney.</p>
+  </section>
+  <Viewer />
 </ProjectLayout>
 
 <style>
@@ -69,13 +167,71 @@ import week from '../assets/n_timetable.jpg';
     .grid { grid-template-columns: minmax(360px, 34%) 1fr; }
     .phones { position: relative; display: block; margin: 0; padding: 0; overflow: visible; aspect-ratio: 916 / 790; }
     .phones :global(.ph) { position: absolute; height: auto; max-width: none; border-width: 7px; border-radius: 38px; }
-    .phones :global(.mid) { width: 38.4%; left: 27.3%; top: 0; }
-    .phones :global(.left) { width: 32.8%; left: 0; top: 16%; }
-    .phones :global(.right) { width: 34.9%; left: 65.1%; top: 8.4%; }
+    .phones :global(.mid) { width: 38.4%; left: 28.6%; top: 0; }
+    .phones :global(.left) { width: 29.6%; left: 0; top: 16%; }
+    .phones :global(.right) { width: 34%; left: 66%; top: 8.4%; }
     .quiet { grid-template-columns: 1fr 42%; align-items: center; padding: clamp(24px, 3vw, 56px) max(var(--edge), calc((100% - 1472px) / 2)); }
     .words { padding-inline: 0; }
     .hands { padding: 32px 0; }
     .hands :global(img) { width: min(100%, 600px); }
+  }
+  .t-l { text-wrap: balance; }
+  .sec:not(.app) p + p { margin-top: 18px; }
+  .sec :global(.phone) { border: 6px solid #1c1a22; border-radius: 38px; width: min(60vw, 340px); margin-inline: auto; }
+  .top { display: grid; gap: 22px 60px; margin-bottom: clamp(36px, 4vw, 60px); }
+  .lede { margin-top: 0; }
+
+  .ring { background: #111936; --muted: #c3c9e2; --note: #c3c9e2; }
+  .ring h2 { color: #fff; margin-bottom: 28px; }
+  .ring .lede { color: #fff; }
+  .ringgrid, .brokegrid { display: grid; gap: 48px clamp(40px, 7vw, 120px); align-items: center; }
+  .ring :global(.phone) { border-color: #2c3768; }
+  .dotbox { margin: clamp(32px, 3.4vw, 52px) 0 20px; }
+  .ring p { max-width: 38em; }
+
+  .summer { background: var(--paper); }
+  .after { display: grid; gap: 24px clamp(32px, 6vw, 100px); margin-top: 36px; }
+  .after p + p { margin: 0; }
+
+  .broke { background: #2b0a0b; --muted: #e6cfc9; --rule: #6b3431; }
+  .broke :is(h2, b) { color: #fff; }
+  .broke h2 { margin-bottom: 28px; }
+  .broke .lede { color: #fff; }
+  .broke p { max-width: 36em; }
+  .broke p.open { margin-top: 32px; }
+  .broke :global(.phone) { border-color: #57201e; }
+
+  .world { background: #efe8dc; }
+  .world .count { margin-inline: 0; }
+  .count { max-width: 32em; }
+  @media (min-width: 1600px) { .world .count { margin-left: calc((100% - 1472px) / 2); } }
+  .count strong { display: block; font-size: clamp(64px, 9vw, 150px); letter-spacing: -0.05em; line-height: 1; color: #7d591a; margin-bottom: 10px; }
+  .screens { display: flex; gap: 18px; margin-top: clamp(36px, 4vw, 60px); margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--edge); }
+  .screens li { width: 62vw; max-width: 300px; flex: none; scroll-snap-align: start; }
+  .frame { position: relative; overflow: hidden; border: 5px solid #1c1a22; border-radius: 30px; margin-bottom: 20px; }
+  .frame :global(img) { width: 100%; }
+
+  .road { background: var(--paper); }
+  .roadgrid { display: grid; gap: 56px clamp(40px, 7vw, 120px); margin-top: clamp(32px, 4vw, 60px); }
+  .road ol { list-style: none; }
+  .road li { display: grid; gap: 4px 28px; padding-block: 22px; }
+  .d { font-size: 17px; font-weight: 600; color: #7d591a; line-height: 1.5; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 26px; }
+  .cut { aspect-ratio: 1 / 1.32; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; }
+  .cut :global(img) { width: 100%; }
+  .redo figcaption { margin-top: 10px; font-size: 17px; font-weight: 600; color: var(--ink); }
+  .credit { margin-top: clamp(40px, 4vw, 64px); }
+  @media (min-width: 620px) { .road li { grid-template-columns: 9em 1fr; } }
+  @media (min-width: 761px) {
+    .after { grid-template-columns: 1fr 1fr; }
+    .screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 40px); margin-inline: auto; padding: 0; overflow: visible; }
+    .screens li { width: auto; max-width: none; }
+  }
+  @media (min-width: 960px) {
+    .top { grid-template-columns: 1.1fr 1fr; align-items: end; }
+    .ringgrid { grid-template-columns: 1fr minmax(260px, 340px); }
+    .brokegrid { grid-template-columns: minmax(260px, 340px) 1fr; }
+    .roadgrid { grid-template-columns: 1fr 1fr; }
   }
   /* The two outer phones slide out from behind the first. */
   @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {

@@ -1,0 +1,35 @@
+---
+// 30 days of alarms, ten a day. Only the next ten are armed; when one has
+// rung, the next is set. Without JavaScript or with reduced motion it stands still.
+const start = 4;
+---
+<div class="dots" role="img" aria-label="Thirty columns of ten dots, one dot per alarm. Only the next ten are lit." data-dots data-in>
+  {Array.from({ length: 300 }, (_, n) => <i class={n < start ? 'past' : n < start + 10 ? 'armed' : ''}></i>)}
+</div>
+
+<style>
+  .dots { display: grid; grid-template-rows: repeat(10, auto); grid-auto-flow: column; grid-auto-columns: 1fr; gap: clamp(3px, 0.5vw, 8px); }
+  i { aspect-ratio: 1; border-radius: 50%; background: #34406f; transition: background 0.5s ease, scale 0.5s var(--ease); }
+  .past { background: #1f2850; }
+  .armed { background: #f0c67c; scale: 1.18; }
+</style>
+
+<script>
+  let timer = 0;
+  document.addEventListener('astro:page-load', () => {
+    clearInterval(timer);
+    const box = document.querySelector<HTMLElement>('[data-dots]');
+    if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const dots = [...box.children];
+    let at = 4;
+    let seen = false;
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(box);
+    timer = window.setInterval(() => {
+      if (!seen || document.hidden) return;
+      dots[at].className = 'past';
+      dots[at + 10].className = 'armed';
+      at += 1;
+      if (at + 10 >= dots.length) { at = 4; dots.forEach((d, n) => { d.className = n < 4 ? 'past' : n < 14 ? 'armed' : ''; }); }
+    }, 900);
+  });
+</script>
