@@ -13,7 +13,8 @@ import clocks from '../assets/nidaa/06-timetable-clock-change.png';
 import place from '../assets/nidaa/09-settings-location.png';
 import edited from '../assets/nidaa/12-imported-sheet-edited-time.png';
 import ranOut from '../assets/nidaa/14-timetable-ran-out.png';
-import dark from '../assets/nidaa/15-dark-countdown.png';
+import widgets from '../assets/nidaa/24-widgets-dark-recreation.png';
+import adhan from '../assets/nidaa/25-adhan-notification-recreation.png';
 import arabic from '../assets/nidaa/19-arabic-prayer-list.png';
 import july from '../assets/nidaa/timetable-july.png';
 
@@ -27,7 +28,7 @@ const story = [
   { d: '23 June 2026', h: 'The first goal', p: 'One phone, Oslo only, times you can adjust, and a call to prayer you can switch on and off.' },
   { d: '9 July 2026', h: 'Built, then removed', p: 'Card payments for donations worked in test mode. I took them out, so the app never handles money. Donations go straight to a volunteer organisation.' },
   { d: 'By 5 September 2026', h: 'Live on Google Play', p: 'Before launch it ran a full day on a Samsung S21, every prayer with the app closed.' },
-  { d: '1 October 2026', h: 'Version 1.3', p: 'The timetable got its own page, for any week or month. In December 2026, 172 automated tests checked the app.' },
+  { d: '1 October 2026', h: 'Version 1.3', p: 'The timetable got its own page, for any week or month. 172 automated tests check this version.' },
   { d: 'December 2026', h: 'Quiet hours', p: 'Designed as the next feature, but not built at this point.' },
 ];
 ---
@@ -61,7 +62,19 @@ const story = [
         <div class="dotbox"><AlarmDots /></div>
         <p class="note">Every dot is an alarm: ten a day, for 30 days. Only the next ten are set on the phone. Each one sets the next when it rings.</p>
       </div>
-      <Image class="phone" src={dark} alt="The countdown in dark mode" widths={[360, 700]} sizes="(max-width: 960px) 60vw, 340px" loading="lazy" />
+      <div class="outside">
+        <div class="duo">
+          <figure>
+            <Image class="phone" src={adhan} alt="A locked phone at 15:14 with a notification from Nidaa: Maghrib has begun. Tap to stop the adhan." widths={[360, 700]} sizes="(max-width: 960px) 62vw, 280px" loading="lazy" />
+            <figcaption><b>Locked</b> The adhan plays, and one tap stops it.</figcaption>
+          </figure>
+          <figure>
+            <Image class="phone" src={widgets} alt="Two Nidaa widgets on a home screen. The small one shows Maghrib at 15:14, the large one shows all of the day&rsquo;s times with Maghrib in gold." widths={[360, 700]} sizes="(max-width: 960px) 62vw, 280px" loading="lazy" />
+            <figcaption><b>Home screen</b> Two widgets show the times without opening the app.</figcaption>
+          </figure>
+        </div>
+        <p class="note">Both are recreations, drawn from the app&rsquo;s own layout and text. Not phone screenshots.</p>
+      </div>
     </div>
   </section>
 
@@ -134,7 +147,7 @@ const story = [
         <p><b>Its limits:</b> Android only, and some phones&rsquo; battery savers can stop alarms. The app warns about it and helps, but can&rsquo;t promise.</p>
       </div>
     </div>
-    <p class="note credit">The screens are the real app, version 1.3, with a made-up timetable where one is imported. City data from GeoNames (CC BY 4.0). The hands were made with Midjourney.</p>
+    <p class="note credit">Apart from the notification and the widgets, the screens are the real app, version 1.3, with a made-up timetable where one is imported. City data from GeoNames (CC BY 4.0). The hands were made with Midjourney.</p>
   </section>
   <Viewer />
 </ProjectLayout>
@@ -186,6 +199,13 @@ const story = [
   .ring .lede { color: #fff; }
   .ringgrid, .brokegrid { display: grid; gap: 48px clamp(40px, 7vw, 120px); align-items: center; }
   .ring :global(.phone) { border-color: #2c3768; }
+  .outside { min-width: 0; }
+  .duo { display: flex; gap: 18px; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--edge); }
+  .duo figure { width: 62vw; max-width: 280px; flex: none; scroll-snap-align: start; }
+  .duo :global(.phone) { width: 100%; }
+  .duo figcaption { margin-top: 16px; font-size: 17px; line-height: 1.45; color: var(--muted); }
+  .duo figcaption b { display: block; color: #fff; }
+  .ring .outside .note { margin-top: 22px; }
   .dotbox { margin: clamp(32px, 3.4vw, 52px) 0 20px; }
   .ring p { max-width: 38em; }
 
@@ -229,7 +249,9 @@ const story = [
   }
   @media (min-width: 960px) {
     .top { grid-template-columns: 1.1fr 1fr; align-items: end; }
-    .ringgrid { grid-template-columns: 1fr minmax(260px, 340px); }
+    .ringgrid { grid-template-columns: 1fr minmax(0, 45%); gap: 48px clamp(32px, 4vw, 80px); }
+    .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 280px)); margin: 0; padding: 0; overflow: visible; }
+    .duo figure { width: auto; }
     .brokegrid { grid-template-columns: minmax(260px, 340px) 1fr; }
     .roadgrid { grid-template-columns: 1fr 1fr; }
   }
